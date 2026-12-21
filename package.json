@@ -4,6 +4,10 @@
   "version": "0.1.0",
   "description": "Cadence — AI-powered automated X content manager",
   "author": "Abdullah Ejaz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/moedjaz/cadence.git"
+  },
   "workspaces": [
     "packages/*",
     "apps/*"

@@ -2,6 +2,8 @@
 
 **Cadence** is an AI-powered SaaS that writes and publishes posts to X (Twitter) for a specific niche on a schedule — every 3–4 hours by default. You can review every post before it goes out (**manual approval**) or let Cadence run on **full autopilot**. It ships with secure accounts, a persistent database, a crash-safe background scheduler, duplicate protection, retry handling, and a responsive editorial dashboard.
 
+**Repository:** [github.com/moedjaz/cadence](https://github.com/moedjaz/cadence) · **Author:** Abdullah Ejaz
+
 ![Cadence landing page](docs/screenshots/landing-hero.png)
 
 > **Current verification status:** everything in this repository is tested locally with **simulated X publishing** and the **built-in demo AI writer** (64 automated tests + browser E2E against Chrome). Real X OAuth/publishing and real AI providers are implemented but have only been verified against mocked HTTP responses — no live X account or AI key was connected while building this. No public deployment has been made. See [Connecting real X](#connecting-a-real-x-account) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -116,6 +118,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, tweet state
 **Prerequisites:** Node.js 20+ and npm. No database or API keys are required for demo mode.
 
 ```bash
+git clone https://github.com/moedjaz/cadence.git
+cd cadence
 npm install
 cp .env.example .env      # optional for demo mode
 npm run dev               # API on :8787, Vite web on :5173
