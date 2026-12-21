@@ -27,7 +27,7 @@ import { api, errorMessage } from "../lib/api";
 import { plausibleTimezone } from "../lib/format";
 import type { AuthResponse } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
-import { BrandMark, Logo, Pill, Spinner } from "../components/ui";
+import { BrandMark, Logo, Pill, Spinner, XLogo, X_PROFILE_URL } from "../components/ui";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -238,8 +238,23 @@ export function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-cream">
       <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-5 sm:px-7">
-          <Logo />
+        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-7">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Logo />
+            <a
+              href={X_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Made by moedjaz on X (opens in a new tab)"
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink py-1 pl-1.5 pr-2 text-[10.5px] font-semibold tracking-[-0.01em] text-paper shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-flame hover:text-ink sm:gap-2 sm:py-1.5 sm:pl-2 sm:pr-2.5 sm:text-[11.5px]"
+            >
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/10 text-lime transition group-hover:bg-ink/10 group-hover:text-ink">
+                <XLogo className="h-2.5 w-2.5" />
+              </span>
+              <span className="whitespace-nowrap">Made by moedjaz</span>
+              <ArrowUpRight className="hidden h-3 w-3 text-paper/50 transition group-hover:text-ink sm:block" aria-hidden="true" />
+            </a>
+          </div>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="text-[13.5px] font-medium text-ink/65 transition hover:text-ink">
@@ -341,8 +356,26 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="animate-fade-up delay-2 lg:pl-2">
+            <div className="animate-fade-up delay-2 relative lg:pl-2">
               <HeroPreview />
+              <a
+                href={X_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Made by moedjaz on X (opens in a new tab)"
+                className="group absolute -top-4 left-1 z-20 inline-flex -rotate-[4deg] items-center gap-2 rounded-2xl border border-ink/15 bg-lime px-2.5 py-2 text-ink shadow-lift transition duration-200 hover:rotate-0 hover:scale-[1.04] sm:left-2 sm:top-12 lg:-left-6"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-lime">
+                  <XLogo className="h-3 w-3" />
+                </span>
+                <span className="leading-none">
+                  <span className="block text-[8.5px] font-semibold uppercase tracking-[0.16em] text-ink/55">Made by</span>
+                  <span className="mt-0.5 block text-[12.5px] font-bold tracking-[-0.01em]">moedjaz</span>
+                </span>
+                <span className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink/10 transition group-hover:bg-ink group-hover:text-lime">
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </a>
             </div>
           </div>
         </section>

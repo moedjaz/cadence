@@ -2,7 +2,7 @@
 
 **Cadence** is an AI-powered SaaS that writes and publishes posts to X (Twitter) for a specific niche on a schedule — every 3–4 hours by default. You can review every post before it goes out (**manual approval**) or let Cadence run on **full autopilot**. It ships with secure accounts, a persistent database, a crash-safe background scheduler, duplicate protection, retry handling, and a responsive editorial dashboard.
 
-**Repository:** [github.com/moedjaz/cadence](https://github.com/moedjaz/cadence) · **Author:** Abdullah Ejaz
+**Repository:** [github.com/moedjaz/cadence](https://github.com/moedjaz/cadence) · **Author:** [Abdullah Ejaz — @moedjaz on X](https://x.com/moedjaz)
 
 ![Cadence landing page](docs/screenshots/landing-hero.png)
 
@@ -317,4 +317,4 @@ See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for step-by-step Docker Compose
 
 ## Author
 
-Built by **Abdullah Ejaz**.
+Built by **Abdullah Ejaz** — [@moedjaz on X](https://x.com/moedjaz).
