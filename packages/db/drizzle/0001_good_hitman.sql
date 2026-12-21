@@ -1,0 +1,1 @@
+ALTER TABLE "settings" ADD COLUMN "post_length" integer DEFAULT 200 NOT NULL;

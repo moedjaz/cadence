@@ -1,0 +1,35 @@
+{
+  "name": "cadence",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cadence — AI-powered automated X content manager",
+  "author": "Abdullah Ejaz",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @cadence/api\" \"npm run dev -w @cadence/web\"",
+    "dev:api": "npm run dev -w @cadence/api",
+    "dev:web": "npm run dev -w @cadence/web",
+    "build": "npm run build -w @cadence/web",
+    "start": "npm run start -w @cadence/api",
+    "worker": "npm run start -w @cadence/worker",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @cadence/db"
+  },
+  "dependencies": {
+    "tsx": "^4.20.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.32",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
