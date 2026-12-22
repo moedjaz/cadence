@@ -279,11 +279,16 @@ export function OverviewPage() {
       ) : null}
 
       {config.aiIsDemo && !user?.isDemo ? (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-paper px-4 py-3 text-[12.5px] leading-relaxed text-muted">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-flame-ink" aria-hidden="true" />
-          <span>
-            <span className="font-medium text-ink">Demo writer is active.</span> Drafts come from Cadence's built-in sample writer because no AI provider key is configured on this server.
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-paper px-4 py-3 text-[12.5px] leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-start gap-2.5">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-flame-ink" aria-hidden="true" />
+            <span>
+              <span className="font-medium text-ink">Demo writer is active.</span> Drafts come from Cadence's built-in sample writer because no AI provider key is configured on this server.
+            </span>
           </span>
+          <Link to="/app/settings?ai=1" className="btn btn-lime btn-sm shrink-0 self-start sm:self-auto">
+            Add AI key
+          </Link>
         </div>
       ) : null}
 

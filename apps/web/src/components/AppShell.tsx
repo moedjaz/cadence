@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   CalendarClock,
@@ -250,7 +250,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-ink/10 bg-lime-soft px-4 py-3 text-[12.5px] leading-relaxed text-ink/80">
               <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>
-                <span className="font-semibold text-ink">Live demo.</span> Posts publish to a simulated X account — nothing is sent to x.com. Generate, approve, and watch the worker publish for real inside this sandbox.
+                <span className="font-semibold text-ink">Live demo.</span> Posts publish to a simulated X account — nothing is sent to x.com.{" "}
+                {config?.aiIsDemo ? (
+                  <>
+                    The demo writer is on;{" "}
+                    <Link to="/app/settings?ai=1" className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition hover:decoration-ink">
+                      add your own AI key
+                    </Link>{" "}
+                    for real AI drafts.
+                  </>
+                ) : (
+                  "Generate, approve, and watch the worker publish for real inside this sandbox."
+                )}
               </p>
             </div>
           ) : null}

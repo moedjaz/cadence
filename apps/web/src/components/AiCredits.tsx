@@ -8,7 +8,25 @@ const AI_SETTINGS_LINK = "/app/settings?ai=1";
 export function AiCreditsBadge({ className }: { className?: string }) {
   const { data } = useAiStatus();
   const ai = data?.ai;
-  if (!ai || ai.ownKey || !ai.freeGenerations.enforced) return null;
+  if (!ai || ai.ownKey) return null;
+
+  if (!ai.freeGenerations.enforced) {
+    return (
+      <Link
+        to={AI_SETTINGS_LINK}
+        aria-label="Demo writer active — add your own AI key in Settings"
+        title="Demo writer active — add your AI key for real posts"
+        className={cx(
+          "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-lime px-2.5 text-[11.5px] font-semibold tracking-[-0.01em] text-on-lime shadow-soft transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
+          className,
+        )}
+      >
+        <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="hidden sm:inline">Add AI key</span>
+        <span className="sm:hidden">AI key</span>
+      </Link>
+    );
+  }
 
   const { remaining, limit } = ai.freeGenerations;
   const exhausted = remaining === 0;
