@@ -52,7 +52,7 @@ export function TweetCard({
   const busy = busyAction !== null;
   const heldByPause = paused && tweet.status === "queued" && tweet.queueReason === "auto_schedule";
   const authorName = account?.name ?? displayName;
-  const handle = account ? `@${account.username}` : "Draft in your workspace";
+  const handle = account ? `@${account.username}` : "Draft preview";
   const words = typeof tweet.wordCount === "number" ? tweet.wordCount : countWords(tweet.content);
 
   const timeLabel =
@@ -88,8 +88,8 @@ export function TweetCard({
         <Avatar account={account} name={authorName} size={compact ? "sm" : "md"} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span className="truncate text-[14px] font-semibold tracking-[-0.01em] text-ink">{authorName}</span>
-            <span className="truncate text-[13px] text-muted">{handle}</span>
+            <span className="min-w-0 truncate text-[14px] font-semibold tracking-[-0.01em] text-ink">{authorName}</span>
+            <span className="min-w-0 truncate text-[13px] text-muted">{handle}</span>
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
             <span>{timeLabel}</span>

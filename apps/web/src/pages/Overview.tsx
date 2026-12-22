@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { resolveNicheLabel } from "@cadence/core/options";
 import { ApiError, api, errorMessage } from "../lib/api";
+import { AI_KEY_SETTINGS_PATH, freeGenerationsExhausted, refreshAiCredits } from "../lib/aiCredits";
 import {
   countdownTo,
   formatCountdown,
@@ -124,10 +125,18 @@ export function OverviewPage() {
       refresh();
       if (tweet.status === "queued") toast.success("Draft generated and queued to publish");
       else toast.success("A fresh draft is ready for your review");
+      if (freeGenerationsExhausted(await refreshAiCredits(queryClient))) {
+        toast.warning("That was your last free generation — add your own AI key and Cadence keeps writing without a pause.", {
+          id: "ai-credits-empty",
+          duration: 14000,
+          action: { label: "Add your key", onClick: () => navigate(AI_KEY_SETTINGS_PATH) },
+        });
+      }
     },
     onError: (error) => {
       if (error instanceof ApiError && (error.code === "FREE_GENERATIONS_EXHAUSTED" || error.code === "AI_KEY_UNREADABLE")) {
-        toast.error(error.message, { duration: 9000, action: { label: "Add your key", onClick: () => navigate("/app/settings") } });
+        void refreshAiCredits(queryClient);
+        toast.error(error.message, { id: "ai-credits-empty", duration: 12000, action: { label: "Add your key", onClick: () => navigate(AI_KEY_SETTINGS_PATH) } });
         return;
       }
       toast.error(errorMessage(error));
@@ -441,8 +450,8 @@ export function OverviewPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.55fr_0.85fr]">
         <section>
-          <div className="mb-3.5 flex items-center justify-between gap-3">
-            <div>
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="min-w-0">
               <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">Awaiting your approval</h2>
               <p className="mt-0.5 text-[12.5px] text-muted">A quick look at the newest drafts in your queue.</p>
             </div>

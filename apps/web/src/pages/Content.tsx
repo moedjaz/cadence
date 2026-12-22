@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { countWords } from "@cadence/core/options";
 import { ApiError, api, errorMessage } from "../lib/api";
+import { AI_KEY_SETTINGS_PATH, freeGenerationsExhausted, refreshAiCredits } from "../lib/aiCredits";
 import { relativeTime } from "../lib/format";
 import { estimateTweetLength } from "../lib/tweetLength";
 import type { Counts, DashboardData, Tweet, TweetListResponse, TweetView } from "../lib/types";
@@ -140,10 +141,18 @@ export function ContentPage() {
       await invalidate();
       toast.success(tweet.status === "queued" ? "Draft generated and queued to publish" : "A fresh draft is ready for your review");
       setView(tweet.status === "queued" ? "queue" : "pending");
+      if (freeGenerationsExhausted(await refreshAiCredits(queryClient))) {
+        toast.warning("That was your last free generation — add your own AI key and Cadence keeps writing without a pause.", {
+          id: "ai-credits-empty",
+          duration: 14000,
+          action: { label: "Add your key", onClick: () => navigate(AI_KEY_SETTINGS_PATH) },
+        });
+      }
     },
     onError: (error) => {
       if (error instanceof ApiError && (error.code === "FREE_GENERATIONS_EXHAUSTED" || error.code === "AI_KEY_UNREADABLE")) {
-        toast.error(error.message, { duration: 9000, action: { label: "Add your key", onClick: () => navigate("/app/settings") } });
+        void refreshAiCredits(queryClient);
+        toast.error(error.message, { id: "ai-credits-empty", duration: 12000, action: { label: "Add your key", onClick: () => navigate(AI_KEY_SETTINGS_PATH) } });
         return;
       }
       toast.error(errorMessage(error));

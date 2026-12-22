@@ -1,4 +1,17 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "./api";
+import type { AiStatus } from "./types";
+
+export function useAiStatus(enabled = true) {
+  return useQuery<{ ai: AiStatus }>({
+    queryKey: ["ai"],
+    queryFn: () => api<{ ai: AiStatus }>("/ai"),
+    staleTime: 20_000,
+    refetchOnWindowFocus: true,
+    enabled,
+  });
+}
 
 export function useServerClock(serverTime: string | undefined): number {
   const [now, setNow] = useState(() => Date.now());

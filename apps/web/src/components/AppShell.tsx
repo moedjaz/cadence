@@ -20,6 +20,7 @@ import { resolveNicheLabel } from "@cadence/core/options";
 import { useAuth } from "../context/AuthContext";
 import { Avatar, Logo, Pill } from "./ui";
 import { ThemeToggle } from "./ThemeToggle";
+import { AiCreditsBadge, AiCreditsBanner } from "./AiCredits";
 
 const NAV = [
   { to: "/app", label: "Overview", icon: LayoutDashboard, end: true },
@@ -240,6 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Avatar account={xAccount} name={user?.name ?? "You"} size="xs" />
             <span className="max-w-[110px] truncate">{xAccount ? `@${xAccount.username}` : "Connect X"}</span>
           </NavLink>
+          <AiCreditsBadge />
           <ThemeToggle />
         </header>
 
@@ -252,6 +254,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </p>
             </div>
           ) : null}
+          <AiCreditsBanner />
           {children}
         </main>
       </div>

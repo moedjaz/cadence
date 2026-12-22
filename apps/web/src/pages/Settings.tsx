@@ -249,6 +249,7 @@ export function SettingsPage() {
 
   const syncAi = (next: AiStatus) => {
     queryClient.setQueryData<DashboardData | undefined>(["dashboard"], (old) => (old ? { ...old, ai: next } : old));
+    queryClient.setQueryData(["ai"], { ai: next });
   };
 
   const aiKeyMutation = useMutation({
@@ -259,6 +260,7 @@ export function SettingsPage() {
       }),
     onSuccess: ({ ai: next }) => {
       syncAi(next);
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       setAiKey("");
       setAiModel("");
       setAiError(null);
@@ -279,6 +281,15 @@ export function SettingsPage() {
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
+
+  useEffect(() => {
+    if (!searchParams.get("ai")) return;
+    setAiFormOpen(true);
+    const timer = window.setTimeout(() => {
+      document.getElementById("ai-access")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 140);
+    return () => window.clearTimeout(timer);
+  }, [searchParams]);
 
   const handleSave = () => {
     setFormError(null);
@@ -591,7 +602,10 @@ export function SettingsPage() {
         </div>
 
         <aside className="space-y-5">
-          <section className="card p-5 sm:p-6">
+          <section
+            id="ai-access"
+            className={`card scroll-mt-24 p-5 sm:p-6 ${ai && !ai.ownKey && ai.freeGenerations.enforced && ai.freeGenerations.remaining === 0 ? "border-flame/45 ring-1 ring-flame/25" : ""}`}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="eyebrow">AI access</p>
@@ -601,7 +615,13 @@ export function SettingsPage() {
                 tone={ai?.ownKey ? "success" : ai?.freeGenerations.enforced && ai.freeGenerations.remaining === 0 ? "warning" : "neutral"}
                 dot
               >
-                {ai?.ownKey ? "Your key" : !ai || !ai.freeGenerations.enforced ? "Demo writer" : `${ai.freeGenerations.remaining} left`}
+                {ai?.ownKey
+                  ? "Your key"
+                  : !ai || !ai.freeGenerations.enforced
+                    ? "Demo writer"
+                    : ai.freeGenerations.remaining === 0
+                      ? "Used up"
+                      : `${ai.freeGenerations.remaining} left`}
               </Pill>
             </div>
 
@@ -663,7 +683,7 @@ export function SettingsPage() {
                         />
                       ))}
                     </div>
-                    <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
+                    <p className={`mt-3 text-[12.5px] leading-relaxed ${ai && ai.freeGenerations.enforced && ai.freeGenerations.remaining === 0 ? "font-medium text-flame-ink" : "text-muted"}`}>
                       {ai && ai.freeGenerations.remaining > 0
                         ? `${ai.freeGenerations.remaining} of ${ai.freeGenerations.limit} free generations left on Cadence's key. After that, use your own.`
                         : ai?.gateMessage ?? "Connect your own AI API key to keep generating."}
