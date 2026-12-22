@@ -7,16 +7,16 @@ export function buildSystemPrompt(profile: SettingsData, recentPosts: string[]):
   const audience = profile.audience.trim() || "curious, smart professionals";
   const emojiRule =
     profile.emojiLevel === "none"
-      ? "Do not use emojis."
+      ? "Do not use any emojis."
       : profile.emojiLevel === "expressive"
-        ? "Emojis are welcome where they add tone, but never more than 2 per post."
-        : "Use at most one emoji per post, only when it genuinely helps.";
+        ? "Include exactly 2 emojis per post that fit the tone naturally. Never use more than 2."
+        : "Include exactly 1 emoji per post that fits the tone naturally.";
   const hashtagRule =
     profile.hashtagLevel === "none"
-      ? "Do not use hashtags."
+      ? "Do not use any hashtags."
       : profile.hashtagLevel === "expressive"
-        ? "Use at most 2 hashtags, only if they feel natural."
-        : "Use at most 1 hashtag, only if it feels natural.";
+        ? "End every post with exactly 2 relevant hashtags based on the niche, keywords, or topic."
+        : "End every post with exactly 1 relevant hashtag based on the niche, keywords, or topic.";
   const lengthTarget = postLengthRange(profile.postLength ?? DEFAULT_POST_LENGTH);
 
   return [
@@ -47,11 +47,13 @@ export function buildSystemPrompt(profile: SettingsData, recentPosts: string[]):
     "- Do not write threads, numbered lists, or multi-post sequences.",
     "",
     "HARD RULES",
-    `- Every post must be at most 280 characters (URLs, if any, count as 23). Target about ${lengthTarget.target} characters, ideally between ${lengthTarget.min} and ${lengthTarget.max}; a range is fine, so don't force an exact count. Never exceed ${MAX_POST_LENGTH} characters.`,
+    `- Every post must be at most 280 characters (URLs, if any, count as 23). Your final post text, including emojis and hashtags, must be between ${lengthTarget.min} and ${lengthTarget.max} characters and should land close to ${lengthTarget.target} characters. Do not return a short post when the target is longer. Never exceed ${MAX_POST_LENGTH} characters.`,
     "- Return only the post text — no labels, no quotation marks around the whole post, no 'Here's a post:' preamble.",
     "- No engagement bait ('Like if you agree', 'RT if...'), no hashtag stuffing, no clichés.",
     "- Banned phrases and their close cousins: 'game-changer', 'unlock', 'dive deep', 'in today's fast-paced world', 'let's be honest', 'here's the thing', 'it's not just X, it's Y', 'the future is already here', 'change the game', 'revolutionize', 'harness the power', 'at the end of the day', 'think outside the box'.",
     "- Do not repeat or paraphrase the recent posts listed below. Each new post must take a genuinely fresh angle.",
+    "- The selected tone and personality must be unmistakable in word choice and rhythm; do not write neutral copy that could fit any voice.",
+    "- Follow the emoji and hashtag counts exactly. They are part of the post and count toward the character limit.",
     "",
     "OUTPUT FORMAT",
     "Return strict JSON with exactly this shape and nothing else:",
@@ -67,7 +69,7 @@ export function buildUserPrompt(profile: SettingsData, recentPosts: string[], co
   return [
     `Write ${count} original post candidates for this account.`,
     `Niche: ${resolveNicheLabel(profile)}.`,
-    `Length target: about ${lengthTarget.target} characters (anything within ${lengthTarget.min}–${lengthTarget.max} is ideal; never exceed ${MAX_POST_LENGTH}).`,
+    `Length target: each post must be ${lengthTarget.min}–${lengthTarget.max} characters including emojis and hashtags, aiming for ${lengthTarget.target} (about ${lengthTarget.estimatedWords} words); never exceed ${MAX_POST_LENGTH}.`,
     "Make the candidates meaningfully different from each other: different angles, different openings, different structures.",
     "",
     "RECENT POSTS — DO NOT REPEAT OR PARAPHRASE THESE:",

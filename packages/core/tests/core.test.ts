@@ -140,13 +140,19 @@ describe("AI prompt and providers", () => {
     expect(prompt).toContain("Never use the word leverage.");
     expect(prompt).toContain("280 characters");
     expect(prompt).toContain("game-changer");
-    expect(prompt).toContain("Do not use hashtags.");
+    expect(prompt).toContain("Do not use any hashtags.");
+    expect(prompt).toContain("Include exactly 1 emoji per post");
+    expect(prompt).toContain(profile.tone);
+    expect(prompt).toContain(profile.personality);
     const range = postLengthRange(profile.postLength);
-    expect(prompt).toContain(`roughly ${range.target} characters`);
+    expect(prompt).toContain(`should land close to ${range.target} characters`);
     expect(prompt).toContain(`${range.min}–${range.max}`);
-    expect(prompt).toContain("don't force an exact count");
+    expect(prompt).toContain("Do not return a short post when the target is longer.");
+    const expressivePrompt = buildSystemPrompt({ ...profile, emojiLevel: "expressive", hashtagLevel: "expressive" } as never, []);
+    expect(expressivePrompt).toContain("Include exactly 2 emojis per post");
+    expect(expressivePrompt).toContain("End every post with exactly 2 relevant hashtags");
     const shortPrompt = buildSystemPrompt({ ...profile, postLength: 80 } as never, []);
-    expect(shortPrompt).toContain("roughly 80 characters");
+    expect(shortPrompt).toContain("should land close to 80 characters");
     expect(shortPrompt).toContain("68–92");
   });
 
@@ -237,6 +243,43 @@ describe("AI prompt and providers", () => {
       seen.push(result[0].text);
     }
     await expect(ai.generate(profile, { recentPosts: seen, count: 1 })).rejects.toMatchObject({ code: "DEMO_EXHAUSTED" });
+  });
+
+  it("applies emoji, hashtag, voice and length settings in demo mode", async () => {
+    const ai = createAiService({ provider: "demo", apiKey: "", model: "demo", baseUrl: "", isDemo: true });
+    const now = new Date(1700000000000);
+    const expressive: GenerationProfile = {
+      ...profile,
+      tone: "Witty",
+      personality: "Storyteller",
+      style: "Conversational",
+      emojiLevel: "expressive",
+      hashtagLevel: "expressive",
+      intensity: 5,
+      postLength: 260,
+    };
+    const [long] = await ai.generate(expressive, { recentPosts: [], count: 1, now });
+    expect(getTweetLength(long.text)).toBeGreaterThanOrEqual(221);
+    expect(getTweetLength(long.text)).toBeLessThanOrEqual(264);
+    expect(countWords(long.text)).toBeGreaterThan(30);
+    expect(long.text).toMatch(/Plot twist:|Funny how that works:|A shocking development/);
+    expect(long.text).toMatch(/Picture the team|Every version starts|A small choice quietly/);
+    expect(long.text.match(/#[A-Za-z0-9]+/g)).toEqual(["#AIAgents", "#LLMs"]);
+    expect(long.text.match(/\p{Extended_Pictographic}/gu)).toHaveLength(2);
+
+    const [direct] = await ai.generate(
+      { ...profile, tone: "Direct", personality: "Operator", emojiLevel: "none", hashtagLevel: "none", postLength: 200 },
+      { recentPosts: [], count: 1, now },
+    );
+    expect(direct.text).not.toBe(long.text);
+    expect(direct.text).toMatch(/Straight to the point:|No filler:|The short version:/);
+    expect(direct.text).toMatch(/In practice, the process tells the truth|Operators watch the constraint|What works beats/);
+    expect(direct.text).not.toMatch(/#[A-Za-z0-9]+/);
+    expect(direct.text).not.toMatch(/\p{Extended_Pictographic}/u);
+
+    const [short] = await ai.generate({ ...profile, postLength: 80, emojiLevel: "none" }, { recentPosts: [], count: 1, now });
+    expect(getTweetLength(short.text)).toBeGreaterThanOrEqual(68);
+    expect(getTweetLength(short.text)).toBeLessThanOrEqual(92);
   });
 });
 

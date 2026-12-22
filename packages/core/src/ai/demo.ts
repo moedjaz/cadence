@@ -157,6 +157,309 @@ const BANK: Record<string, BankEntry[]> = {
   ],
 };
 
+interface ToneVoice {
+  openers: string[];
+  closers: string[];
+  emojis: string[];
+}
+
+const TONE_VOICES: Record<string, ToneVoice> = {
+  Analytical: {
+    openers: ["The pattern is hard to miss:", "Here's the mechanism:", "The evidence points one way:"],
+    closers: ["Name the trade-off.", "Watch the second-order effect.", "Everything else is noise."],
+    emojis: ["🧠", "📊"],
+  },
+  Witty: {
+    openers: ["Plot twist:", "Funny how that works:", "A shocking development, surely:"],
+    closers: ["An expensive way to learn a cheap lesson.", "And yet here we all are.", "Bold strategy, truly."],
+    emojis: ["😄", "🙃"],
+  },
+  Direct: {
+    openers: ["Straight to the point:", "No filler:", "The short version:"],
+    closers: ["Pick one and ship it.", "That's the whole job.", "Do the work."],
+    emojis: ["🎯", "⚡"],
+  },
+  Warm: {
+    openers: ["A gentle reminder:", "Worth sitting with:", "For anyone who needs this today:"],
+    closers: ["Take the smaller step first.", "That's a place to start, not a verdict.", "You probably already know this — trust it."],
+    emojis: ["🌱", "🤝"],
+  },
+  Inspiring: {
+    openers: ["Here's what's easy to miss:", "The upside is real:", "Worth remembering:"],
+    closers: ["Small, steady steps compound.", "The room is bigger than it looks.", "Consistency turns ordinary work into an advantage."],
+    emojis: ["✨", "🚀"],
+  },
+  Provocative: {
+    openers: ["Unpopular opinion:", "Hot take:", "Time to say the quiet part:"],
+    closers: ["Most people will nod and change nothing.", "The comfortable answer is usually wrong.", "Challenge the default."],
+    emojis: ["🔥", "👀"],
+  },
+  Deadpan: {
+    openers: ["Shocking, I know:", "Wild concept:", "Much to everyone's surprise:"],
+    closers: ["Revolutionary, I know.", "File that under 'obvious in hindsight.'", "A mystery for the ages."],
+    emojis: ["🫠", "😐"],
+  },
+  Optimistic: {
+    openers: ["The good news:", "Here's what's getting better:", "An optimistic read:"],
+    closers: ["The ceiling is higher than the map suggests.", "The next version will be better.", "Progress is quieter than the headlines."],
+    emojis: ["🌤️", "📈"],
+  },
+};
+
+interface PersonalityVoice {
+  lines: string[];
+  emojis: string[];
+}
+
+const PERSONALITY_VOICES: Record<string, PersonalityVoice> = {
+  Builder: {
+    lines: [
+      "Builders notice this the moment they try to ship.",
+      "What are you shipping this week?",
+      "Simple to say, stubborn to build.",
+    ],
+    emojis: ["🛠️", "🚀"],
+  },
+  Educator: {
+    lines: [
+      "The clearest explanation names the trade-off.",
+      "If you can explain it, you can fix it.",
+      "Make the next step obvious.",
+    ],
+    emojis: ["📚", "💡"],
+  },
+  Operator: {
+    lines: [
+      "In practice, the process tells the truth.",
+      "Operators watch the constraint, not the slide.",
+      "What works beats what sounds impressive.",
+    ],
+    emojis: ["⚙️", "📋"],
+  },
+  Analyst: {
+    lines: [
+      "Follow the incentives and behaviour gets predictable.",
+      "Watch the second-order effects.",
+      "Patterns beat reacting to every data point.",
+    ],
+    emojis: ["📊", "🔍"],
+  },
+  Storyteller: {
+    lines: [
+      "Picture the team that ignores this until launch week.",
+      "Every version starts with a deadline and a shortcut.",
+      "A small choice quietly becomes the whole outcome.",
+    ],
+    emojis: ["📖", "🎬"],
+  },
+  Futurist: {
+    lines: [
+      "The weak signal is already here.",
+      "Project this a year forward and the gap is obvious.",
+      "The future arrives as something easy to dismiss.",
+    ],
+    emojis: ["🔮", "🛰️"],
+  },
+  Skeptic: {
+    lines: [
+      "Ask what would have to be true for this to hold.",
+      "Doubt is cheap; testing the assumption isn't.",
+      "Check the claim before repeating the slogan.",
+    ],
+    emojis: ["🤔", "🔎"],
+  },
+  Insider: {
+    lines: [
+      "The unwritten rule: the people closest to the work already know.",
+      "Insiders see the gap between story and reality.",
+      "The quietest person in the room often has the clearest read.",
+    ],
+    emojis: ["🤫", "🔑"],
+  },
+};
+
+const STYLE_LINES: Record<string, string[]> = {
+  "Insight-led": ["The insight is in the mechanism, not the slogan.", "Look past the surface and the real pattern appears."],
+  "Short & punchy": ["Short version: attention follows clarity.", "Keep it sharp. Keep it useful."],
+  "Story-driven": ["It starts with a small decision nobody thinks will matter.", "Every team has a moment where the simple path stops being simple."],
+  Contrarian: ["The popular answer is reassuring, which is exactly why it deserves a second look.", "The consensus is comfortable; that doesn't make it right."],
+  Practical: ["Pick the smallest useful test and run it this week.", "Write down the constraint, then remove one piece of friction."],
+  Conversational: ["Think about the last time this happened to you.", "You've seen this before, even if you haven't named it yet."],
+  "Data-informed": ["Watch the trend line, not the loudest data point.", "Mechanisms explain the result better than anecdotes do."],
+  Aphoristic: ["Clarity scales better than cleverness.", "Constraints sharpen what matters."],
+};
+
+const INTENSITY_LINES: Record<number, string> = {
+  1: "No drama needed — just a steady look at what's in front of you.",
+  2: "A measured read, but the direction is clear.",
+  3: "Worth taking seriously.",
+  4: "The stakes are higher than the polite version suggests.",
+  5: "At some point, comfortable silence becomes the risk.",
+};
+
+const BRIDGE_LINES = [
+  "The practical version: name the constraint, then remove one piece of friction.",
+  "That sounds abstract until it shows up in your calendar.",
+  "The teams that get this right make it look boring.",
+  "It's a small shift in framing with a very different weekly outcome.",
+  "The details are unglamorous, and that's exactly why they work.",
+  "It's easier to spot in hindsight than to act on in the moment.",
+];
+
+type DemoProfile = Pick<
+  SettingsData,
+  | "niche"
+  | "customNiche"
+  | "keywords"
+  | "audience"
+  | "tone"
+  | "style"
+  | "personality"
+  | "intensity"
+  | "language"
+  | "emojiLevel"
+  | "hashtagLevel"
+  | "customInstructions"
+  | "postLength"
+>;
+
+function shiftList<T>(list: T[], shift: number): T[] {
+  if (list.length === 0) return [];
+  const start = ((shift % list.length) + list.length) % list.length;
+  return [...list.slice(start), ...list.slice(0, start)];
+}
+
+function splitSentences(text: string): string[] {
+  return (text.match(/[^.!?]+[.!?]+(?=\s|$)/g) ?? [text]).map((sentence) => sentence.trim()).filter(Boolean);
+}
+
+function lowerFirstWord(text: string): string {
+  const match = text.match(/^(\S+)([\s\S]*)$/);
+  if (!match) return text;
+  const [, first, rest] = match;
+  if (first.length > 1 && first === first.toUpperCase()) return text;
+  if (first === "I" || first === "I'm" || first === "I've" || first === "I'll" || first === "I'd") return text;
+  return `${first.charAt(0).toLowerCase()}${first.slice(1)}${rest}`;
+}
+
+function clipToLength(text: string, maxLength: number): string {
+  if (getTweetLength(text) <= maxLength) return text;
+  const sentences = splitSentences(text);
+  let kept = "";
+  for (const sentence of sentences) {
+    const next = kept ? `${kept} ${sentence}` : sentence;
+    if (getTweetLength(next) <= maxLength) kept = next;
+    else break;
+  }
+  if (kept) return kept;
+  const words = (sentences[0] ?? text).split(/\s+/);
+  while (words.length > 1 && getTweetLength(`${words.join(" ")}.`) > maxLength) words.pop();
+  const clipped = words.join(" ").replace(/[,;:—–-]+$/, "").replace(/[.!?]+$/, "").trim();
+  return getTweetLength(`${clipped}.`) <= maxLength ? `${clipped}.` : clipped.slice(0, Math.max(1, maxLength));
+}
+
+function toHashtag(raw: string): string {
+  const cleaned = raw
+    .replace(/&/g, " and ")
+    .normalize("NFKD")
+    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .trim();
+  if (!cleaned) return "";
+  const body = cleaned
+    .split(/\s+/)
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join("");
+  return body.length > 1 ? `#${body.slice(0, 28)}` : "";
+}
+
+function desiredEmojis(profile: Pick<DemoProfile, "emojiLevel" | "tone" | "personality">): string[] {
+  const count = profile.emojiLevel === "expressive" ? 2 : profile.emojiLevel === "sparing" ? 1 : 0;
+  if (count === 0) return [];
+  const tone = TONE_VOICES[profile.tone] ?? TONE_VOICES.Analytical;
+  const personality = PERSONALITY_VOICES[profile.personality] ?? PERSONALITY_VOICES.Builder;
+  const interleaved = [tone.emojis[0], personality.emojis[0], tone.emojis[1], personality.emojis[1]].filter(Boolean);
+  return [...new Set(interleaved)].slice(0, count);
+}
+
+function desiredHashtags(
+  profile: Pick<DemoProfile, "hashtagLevel" | "keywords" | "niche" | "customNiche">,
+  entry: BankEntry,
+): string[] {
+  const count = profile.hashtagLevel === "expressive" ? 2 : profile.hashtagLevel === "sparing" ? 1 : 0;
+  if (count === 0) return [];
+  const labels = [...profile.keywords, entry.topic, resolveNicheLabel(profile), entry.angle];
+  const tags: string[] = [];
+  for (const label of labels) {
+    const tag = toHashtag(label);
+    if (tag && !tags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) tags.push(tag);
+    if (tags.length === count) break;
+  }
+  return tags.slice(0, count);
+}
+
+function composeDemoPost(profile: DemoProfile, entry: BankEntry, variant: number): GeneratedPost {
+  const range = postLengthRange(profile.postLength ?? DEFAULT_POST_LENGTH);
+  const emojis = desiredEmojis(profile);
+  const hashtags = desiredHashtags(profile, entry);
+  const extras: string[] = [];
+  if (emojis.length) extras.push(emojis.join(" "));
+  if (hashtags.length) extras.push(hashtags.join(" "));
+  const suffix = extras.length ? ` ${extras.join(" ")}` : "";
+  const suffixLength = getTweetLength(suffix);
+  const maxBody = Math.max(1, range.max - suffixLength);
+  const minBody = Math.max(1, range.min - suffixLength);
+  const targetBody = Math.max(1, range.target - suffixLength);
+
+  const tone = TONE_VOICES[profile.tone] ?? TONE_VOICES.Analytical;
+  const personality = PERSONALITY_VOICES[profile.personality] ?? PERSONALITY_VOICES.Builder;
+  const styleLines = STYLE_LINES[profile.style] ?? STYLE_LINES["Insight-led"];
+  const opener = shiftList(tone.openers, variant)[0];
+  const base = entry.text.trim();
+
+  let body: string;
+  const prefix = `${opener} `;
+  if (getTweetLength(`${prefix}${lowerFirstWord(base)}`) <= maxBody) {
+    body = `${prefix}${lowerFirstWord(base)}`;
+  } else {
+    const clipped = clipToLength(base, Math.max(1, maxBody - getTweetLength(prefix)));
+    body = clipped ? `${prefix}${lowerFirstWord(clipped)}` : clipToLength(base, maxBody);
+    if (getTweetLength(body) > maxBody) body = clipToLength(body, maxBody);
+  }
+
+  const closers = shiftList(tone.closers, variant);
+  const personalityLines = shiftList(personality.lines, variant);
+  const styles = shiftList(styleLines, variant);
+  const bridges = shiftList(BRIDGE_LINES, variant + 1);
+  const extensionCandidates: string[] = [];
+  for (let index = 0; index < Math.max(closers.length, personalityLines.length, styles.length, bridges.length); index += 1) {
+    if (personalityLines[index]) extensionCandidates.push(personalityLines[index]);
+    if (closers[index]) extensionCandidates.push(closers[index]);
+    if (styles[index]) extensionCandidates.push(styles[index]);
+    if (bridges[index]) extensionCandidates.push(bridges[index]);
+  }
+  const intensityLine = INTENSITY_LINES[Math.min(5, Math.max(1, Math.round(profile.intensity)))] ?? INTENSITY_LINES[3];
+  for (const part of extensionCandidates) {
+    if (getTweetLength(body) >= targetBody) break;
+    const next = `${body} ${part}`;
+    if (getTweetLength(next) <= maxBody) body = next;
+  }
+  if (getTweetLength(body) < minBody) {
+    const next = `${body} ${intensityLine}`;
+    if (getTweetLength(next) <= maxBody) body = next;
+  }
+  if (getTweetLength(body) < minBody) {
+    for (const part of extensionCandidates) {
+      const next = `${body} ${part}`;
+      if (getTweetLength(next) <= maxBody) {
+        body = next;
+        if (getTweetLength(body) >= minBody) break;
+      }
+    }
+  }
+
+  return { text: `${body}${suffix}`, topic: entry.topic, angle: entry.angle };
+}
+
 function seededRandom(seed: number) {
   let t = seed >>> 0;
   return () => {
@@ -185,7 +488,7 @@ export function getDemoBank(profile: Pick<SettingsData, "niche" | "customNiche" 
 }
 
 export function pickDemoCandidates(
-  profile: Pick<SettingsData, "niche" | "customNiche" | "keywords"> & { postLength?: number },
+  profile: DemoProfile,
   avoidTexts: string[],
   count = 3,
   seed = Date.now(),
@@ -200,10 +503,10 @@ export function pickDemoCandidates(
   const existing = avoidTexts.map((content, index) => ({ id: String(index), content }));
   const eligible: GeneratedPost[] = [];
   for (const entry of shuffled) {
-    const check = checkDuplicate(entry.text, [...existing, ...eligible.map((post) => ({ content: post.text }))]);
-    if (!check.duplicate) {
-      eligible.push({ text: entry.text, topic: entry.topic, angle: entry.angle });
-    }
+    const variant = entry.text.split("").reduce((total, char) => (total * 31 + char.charCodeAt(0)) % 9973, 7) + entry.topic.length;
+    const candidate = composeDemoPost(profile, entry, variant);
+    const check = checkDuplicate(candidate.text, [...existing, ...eligible.map((post) => ({ content: post.text }))]);
+    if (!check.duplicate) eligible.push(candidate);
   }
   const range = postLengthRange(profile.postLength ?? DEFAULT_POST_LENGTH);
   const inRange = (text: string) => {
@@ -211,8 +514,7 @@ export function pickDemoCandidates(
     return length >= range.min && length <= range.max;
   };
   return [...eligible.filter((post) => inRange(post.text)), ...eligible.filter((post) => !inRange(post.text))]
-    .slice(0, count)
-    .map((entry) => entry);
+    .slice(0, count);
 }
 
 export const DEMO_SEED_POSTS: BankEntry[] = [
