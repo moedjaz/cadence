@@ -53,6 +53,7 @@ import type { Settings } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import { Avatar, ErrorNote, InfoNote, Logo, Spinner, TagInput } from "../components/ui";
 import { TweetText } from "../components/TweetText";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 const STEPS = [
   { n: 1, label: "Niche" },
@@ -121,7 +122,7 @@ function StepDots({ step, onGo }: { step: number; onGo: (next: number) => void }
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition ${
                   complete
-                    ? "border-ink bg-ink text-paper"
+                    ? "border-primary bg-primary text-primary-fg"
                     : current
                       ? "border-flame bg-flame text-ink"
                       : "border-line-strong bg-paper text-faint"
@@ -318,7 +319,8 @@ export function OnboardingPage() {
           <Logo />
           <div className="flex items-center gap-3">
             <span className="hidden text-[12px] text-muted sm:inline">{user?.name}</span>
-            <span className="rounded-full border border-line bg-paper px-3 py-1 text-[11.5px] font-medium text-muted">Step {step} of 4</span>
+            <span className="hidden rounded-full border border-line bg-paper px-3 py-1 text-[11.5px] font-medium text-muted sm:inline-block">Step {step} of 4</span>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -364,12 +366,12 @@ export function OnboardingPage() {
                       aria-pressed={selected}
                       className={`relative flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all duration-150 ${
                         selected
-                          ? "border-ink bg-lime-soft/70 shadow-[0_0_0_2px_rgba(19,19,17,0.08)]"
-                          : "border-line bg-white/60 hover:border-ink/25 hover:bg-white"
+                          ? "border-primary bg-lime-soft/70 shadow-selected"
+                          : "border-line bg-surface-2/60 hover:border-ink/25 hover:bg-surface-2"
                       }`}
                     >
                       <div className="flex w-full items-start justify-between">
-                        <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${selected ? "bg-ink text-lime" : "bg-cream text-ink/65"}`}>
+                        <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${selected ? "bg-night text-lime" : "bg-cream text-ink/65"}`}>
                           <Icon className="h-4 w-4" aria-hidden="true" strokeWidth={1.9} />
                         </span>
                         {selected ? <CheckCircle2 className="h-4.5 w-4.5 text-ink" aria-hidden="true" /> : null}
@@ -439,22 +441,22 @@ export function OnboardingPage() {
               </div>
             </div>
 
-            <aside className="hidden flex-col justify-between rounded-3xl bg-ink p-6 text-paper lg:flex">
+            <aside className="hidden flex-col justify-between rounded-3xl bg-night p-6 text-mist lg:flex">
               <div>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-lime text-ink">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-lime text-on-lime">
                   <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 font-display text-[28px] leading-[1.05] tracking-[-0.01em]">A narrow beat beats a broad vibe.</h3>
-                <p className="mt-3 text-[13px] leading-relaxed text-paper/55">
+                <p className="mt-3 text-[13px] leading-relaxed text-mist/65">
                   "AI for founders" gives Cadence something to argue with. "Tech" gives it a hundred boring directions. Add sub-topics to go deeper.
                 </p>
               </div>
               <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-paper/35">You're building around</p>
-                <p className="mt-2 font-display text-[25px] leading-tight text-paper">{nicheLabel}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-mist/55">You're building around</p>
+                <p className="mt-2 font-display text-[25px] leading-tight text-mist">{nicheLabel}</p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {(draft.keywords.length ? draft.keywords : selectedNiche.keywords.slice(0, 3)).map((keyword) => (
-                    <span key={keyword} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-paper/65">{keyword}</span>
+                    <span key={keyword} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-mist/65">{keyword}</span>
                   ))}
                 </div>
               </div>
@@ -497,7 +499,7 @@ export function OnboardingPage() {
                           onClick={() => patch({ style: style.id })}
                           aria-pressed={selected}
                           className={`rounded-2xl border p-3 text-left transition ${
-                            selected ? "border-ink bg-lime-soft/60" : "border-line bg-white/50 hover:border-ink/25 hover:bg-white"
+                            selected ? "border-primary bg-lime-soft/60" : "border-line bg-surface-2/50 hover:border-ink/25 hover:bg-surface-2"
                           }`}
                         >
                           <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-ink">
@@ -537,7 +539,7 @@ export function OnboardingPage() {
                     <p className="label mb-0">Intensity</p>
                     <p className="mt-1 text-[12px] text-muted">How strongly should Cadence push its opinions?</p>
                   </div>
-                  <span className="rounded-full bg-ink px-3 py-1 text-[11.5px] font-semibold text-paper">{intensity.level} · {intensity.label}</span>
+                  <span className="rounded-full bg-primary px-3 py-1 text-[11.5px] font-semibold text-primary-fg">{intensity.level} · {intensity.label}</span>
                 </div>
                 <input
                   type="range"
@@ -564,7 +566,7 @@ export function OnboardingPage() {
                       <label htmlFor="postLength" className="label mb-0">Post length</label>
                       <p className="mt-1 text-[12px] text-muted">How long should each post be? Cadence aims for a range around your target — no need to hit an exact count.</p>
                     </div>
-                    <span className="whitespace-nowrap rounded-full bg-ink px-3 py-1 text-[11.5px] font-semibold text-paper">
+                    <span className="whitespace-nowrap rounded-full bg-primary px-3 py-1 text-[11.5px] font-semibold text-primary-fg">
                       {draft.postLength} chars · ~{lengthRange.estimatedWords} words
                     </span>
                   </div>
@@ -691,21 +693,21 @@ export function OnboardingPage() {
                         className={`relative flex flex-col rounded-2xl border p-4 text-left transition ${
                           selected
                             ? dark
-                              ? "border-ink bg-ink text-paper shadow-card"
-                              : "border-ink bg-lime-soft/60 shadow-[0_0_0_2px_rgba(19,19,17,0.08)]"
-                            : "border-line bg-white/55 hover:border-ink/25 hover:bg-white"
+                              ? "border-primary bg-night text-mist shadow-card"
+                              : "border-primary bg-lime-soft/60 shadow-selected"
+                            : "border-line bg-surface-2/55 hover:border-ink/25 hover:bg-surface-2"
                         }`}
                       >
                         <div className="flex w-full items-start justify-between">
-                          <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${selected && dark ? "bg-lime text-ink" : selected ? "bg-ink text-lime" : "bg-cream text-ink/65"}`}>
+                          <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${selected && dark ? "bg-lime text-on-lime" : selected ? "bg-night text-lime" : "bg-cream text-ink/65"}`}>
                             <Icon className="h-4 w-4" aria-hidden="true" />
                           </span>
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${selected ? (dark ? "bg-white/10 text-paper/70" : "bg-ink/10 text-ink/65") : "bg-cream text-muted"}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${selected ? (dark ? "bg-white/10 text-mist/70" : "bg-night/10 text-ink/65") : "bg-cream text-muted"}`}>
                             {mode.tag}
                           </span>
                         </div>
                         <span className="mt-3 text-[14px] font-semibold tracking-[-0.01em]">{mode.title}</span>
-                        <span className={`mt-1 text-[12px] leading-relaxed ${selected && dark ? "text-paper/55" : "text-muted"}`}>{mode.copy}</span>
+                        <span className={`mt-1 text-[12px] leading-relaxed ${selected && dark ? "text-mist/55" : "text-muted"}`}>{mode.copy}</span>
                       </button>
                     );
                   })}
@@ -739,7 +741,7 @@ export function OnboardingPage() {
                         }}
                         aria-pressed={selected}
                         className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-medium transition ${
-                          selected ? "border-ink bg-ink text-paper" : "border-line bg-white/55 text-ink/70 hover:border-ink/30 hover:text-ink"
+                          selected ? "border-primary bg-night text-mist" : "border-line bg-surface-2/55 text-ink/70 hover:border-ink/30 hover:text-ink"
                         }`}
                       >
                         {option.label}
@@ -780,24 +782,24 @@ export function OnboardingPage() {
             </div>
 
             <aside className="lg:sticky lg:top-24 lg:self-start">
-              <div className="rounded-3xl bg-ink p-6 text-paper shadow-card">
+              <div className="rounded-3xl bg-night p-6 text-mist shadow-card">
                 <p className="text-[10.5px] font-semibold uppercase tracking-[0.17em] text-lime">Your rhythm</p>
                 <p className="mt-2.5 font-display text-[36px] leading-none">{formatInterval(draft.intervalMinutes)}</p>
-                <p className="mt-2 text-[12.5px] text-paper/50">{postsPerDay(draft.intervalMinutes)} · {draft.publishingMode === "auto" ? "Full autopilot" : "Approval required"}</p>
+                <p className="mt-2 text-[12.5px] text-mist/50">{postsPerDay(draft.intervalMinutes)} · {draft.publishingMode === "auto" ? "Full autopilot" : "Approval required"}</p>
 
                 <div className="mt-6 border-t border-white/10 pt-5">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-paper/40">First slots if you finish now</p>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-mist/55">First slots if you finish now</p>
                   <div className="mt-3.5 space-y-2.5">
                     {nextSlots.map((slot, index) => (
                       <div key={slot} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-paper/65">{index + 1}</span>
-                        <span className="text-[12.5px] text-paper/80">{formatDayAndTime(slot, timezone)}</span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-mist/65">{index + 1}</span>
+                        <span className="text-[12.5px] text-mist/80">{formatDayAndTime(slot, timezone)}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-white/[0.05] p-3.5 text-[11.5px] leading-relaxed text-paper/55">
+                <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-white/[0.05] p-3.5 text-[11.5px] leading-relaxed text-mist/55">
                   <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime" aria-hidden="true" />
                   The first post is scheduled one interval after you finish. Use “Generate now” on the dashboard whenever you want one sooner.
                 </div>
@@ -868,7 +870,7 @@ export function OnboardingPage() {
               ) : (
                 <div>
                   <div className="flex flex-col gap-4 sm:flex-row">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-[20px] font-bold text-paper">𝕏</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-night text-[20px] font-bold text-mist">𝕏</span>
                     <div>
                       <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">Connect your X account</h3>
                       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
@@ -902,7 +904,7 @@ export function OnboardingPage() {
                     <div className="mt-6 space-y-3">
                       <InfoNote tone="warn">
                         <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>X API credentials aren't configured on this server yet. A real X connection will work as soon as the operator adds <code className="rounded bg-black/5 px-1 py-0.5 text-[11px]">X_CLIENT_ID</code> and <code className="rounded bg-black/5 px-1 py-0.5 text-[11px]">X_CLIENT_SECRET</code>.</span>
+                        <span>X API credentials aren't configured on this server yet. A real X connection will work as soon as the operator adds <code className="rounded bg-ink/10 px-1 py-0.5 text-[11px]">X_CLIENT_ID</code> and <code className="rounded bg-ink/10 px-1 py-0.5 text-[11px]">X_CLIENT_SECRET</code>.</span>
                       </InfoNote>
                       {showSimulatedOption ? (
                         <div className="flex flex-col gap-3 rounded-2xl border border-line bg-cream/40 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -969,13 +971,13 @@ export function OnboardingPage() {
               ) : null}
             </div>
 
-            <aside className="hidden flex-col justify-between rounded-3xl bg-ink p-6 text-paper lg:flex">
+            <aside className="hidden flex-col justify-between rounded-3xl bg-night p-6 text-mist lg:flex">
               <div>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-lime text-ink">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-lime text-on-lime">
                   <LockKeyhole className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 font-display text-[28px] leading-[1.05] tracking-[-0.01em]">Secure by default. Yours to pause.</h3>
-                <p className="mt-3 text-[13px] leading-relaxed text-paper/55">
+                <p className="mt-3 text-[13px] leading-relaxed text-mist/65">
                   Access tokens are encrypted with AES-256-GCM and never leave the server. Disconnect X at any time from Settings — queued posts are cancelled and automation pauses immediately.
                 </p>
               </div>
@@ -987,13 +989,13 @@ export function OnboardingPage() {
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.label} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12px] text-paper/70">
+                    <div key={item.label} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[12px] text-mist/70">
                       <Icon className="h-4 w-4 shrink-0 text-lime" aria-hidden="true" /> {item.label}
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-6 text-[11px] text-paper/35">Your setup summary: {nicheLabel} · {draft.tone} · {draft.style} · {formatIntervalLabel(draft.intervalMinutes)}</p>
+              <p className="mt-6 text-[11px] text-mist/55">Your setup summary: {nicheLabel} · {draft.tone} · {draft.style} · {formatIntervalLabel(draft.intervalMinutes)}</p>
             </aside>
           </div>
         ) : null}

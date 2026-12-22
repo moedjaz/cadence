@@ -25,10 +25,10 @@ export function XLogo({ className = "h-3.5 w-3.5" }: { className?: string }) {
 export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#FF5A2F" />
-      <rect x="7.5" y="15.5" width="4" height="9" rx="2" fill="#131311" />
-      <rect x="14" y="7.5" width="4" height="17" rx="2" fill="#131311" />
-      <rect x="20.5" y="11.5" width="4" height="13" rx="2" fill="#131311" />
+      <rect width="32" height="32" rx="9" fill="var(--color-flame)" />
+      <rect x="7.5" y="15.5" width="4" height="9" rx="2" fill="var(--color-ink)" />
+      <rect x="14" y="7.5" width="4" height="17" rx="2" fill="var(--color-ink)" />
+      <rect x="20.5" y="11.5" width="4" height="13" rx="2" fill="var(--color-ink)" />
     </svg>
   );
 }
@@ -47,7 +47,7 @@ export function Logo({
   return (
     <Link to={to} className={cx("inline-flex items-center gap-2.5 outline-none", className)} aria-label="Cadence home">
       <BrandMark className={markClassName} />
-      <span className={cx("text-[19px] font-semibold tracking-[-0.03em]", dark ? "text-paper" : "text-ink")}>
+      <span className={cx("text-[19px] font-semibold tracking-[-0.03em]", dark ? "text-mist" : "text-ink")}>
         Cadence
       </span>
     </Link>
@@ -66,9 +66,9 @@ const PILL_TONES: Record<PillTone, string> = {
   warning: "bg-warn-soft text-warn border-warn/10",
   info: "bg-info-soft text-info border-info/10",
   danger: "bg-danger-soft text-danger border-danger/10",
-  flame: "bg-flame-soft text-[#B23A17] border-flame/15",
-  lime: "bg-lime text-ink border-ink/10",
-  dark: "bg-ink text-paper border-ink",
+  flame: "bg-flame-soft text-flame-ink border-flame/15",
+  lime: "bg-lime text-on-lime border-on-lime/10",
+  dark: "bg-primary text-primary-fg border-primary",
 };
 
 export function Pill({
@@ -186,12 +186,13 @@ export function Toggle({
       className={cx(
         "relative inline-flex shrink-0 items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" ? "h-6 w-11" : "h-7 w-[52px]",
-        checked ? "border-ink bg-ink" : "border-line-strong bg-cream-deep",
+        checked ? "border-primary bg-primary" : "border-line-strong bg-cream-deep",
       )}
     >
       <span
         className={cx(
-          "inline-block transform rounded-full bg-paper shadow-sm transition-transform duration-200",
+          "inline-block transform rounded-full shadow-sm transition-transform duration-200",
+          checked ? "bg-primary-fg" : "bg-mist",
           size === "sm" ? "h-[18px] w-[18px]" : "h-[22px] w-[22px]",
           checked ? (size === "sm" ? "translate-x-[22px]" : "translate-x-[26px]") : "translate-x-[3px]",
         )}
@@ -268,7 +269,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="presentation">
       <div
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[3px] animate-fade-in"
+        className="absolute inset-0 bg-black/50 backdrop-blur-[3px] animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />

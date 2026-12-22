@@ -207,7 +207,7 @@ export function SchedulePage() {
           <section className="card p-5 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3.5">
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${active ? "bg-lime text-ink" : "bg-cream text-muted"}`}>
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${active ? "bg-lime text-on-lime" : "bg-cream text-muted"}`}>
                   <Power className="h-5 w-5" aria-hidden="true" strokeWidth={1.9} />
                 </span>
                 <div>
@@ -281,14 +281,14 @@ export function SchedulePage() {
                 disabled={pending}
                 aria-pressed={!auto}
                 className={`relative flex flex-col rounded-2xl border p-4 text-left transition disabled:opacity-60 ${
-                  !auto ? "border-ink bg-lime-soft/60 shadow-[0_0_0_2px_rgba(19,19,17,0.08)]" : "border-line bg-white/55 hover:border-ink/25 hover:bg-white"
+                  !auto ? "border-primary bg-lime-soft/60 shadow-selected" : "border-line bg-surface-2/55 hover:border-ink/25 hover:bg-surface-2"
                 }`}
               >
                 <div className="flex w-full items-start justify-between">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${!auto ? "bg-ink text-lime" : "bg-cream text-ink/65"}`}>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${!auto ? "bg-night text-lime" : "bg-cream text-ink/65"}`}>
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  {!auto ? <span className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-paper">Active</span> : null}
+                  {!auto ? <span className="rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-primary-fg">Active</span> : null}
                 </div>
                 <p className="mt-3 text-[14px] font-semibold tracking-[-0.01em] text-ink">Approval required</p>
                 <p className="mt-1 text-[12px] leading-relaxed text-muted">Cadence writes to your queue; nothing publishes until you approve it. You can edit drafts first.</p>
@@ -300,17 +300,17 @@ export function SchedulePage() {
                 disabled={pending}
                 aria-pressed={auto}
                 className={`relative flex flex-col rounded-2xl border p-4 text-left transition disabled:opacity-60 ${
-                  auto ? "border-ink bg-ink text-paper shadow-card" : "border-line bg-white/55 hover:border-ink/25 hover:bg-white"
+                  auto ? "border-primary bg-night text-mist shadow-card" : "border-line bg-surface-2/55 hover:border-ink/25 hover:bg-surface-2"
                 } ${autoBlocked && !auto ? "opacity-70" : ""}`}
               >
                 <div className="flex w-full items-start justify-between">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${auto ? "bg-lime text-ink" : "bg-cream text-ink/65"}`}>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${auto ? "bg-lime text-on-lime" : "bg-cream text-ink/65"}`}>
                     <Play className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  {auto ? <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-paper/75">Active</span> : null}
+                  {auto ? <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-mist/75">Active</span> : null}
                 </div>
-                <p className={`mt-3 text-[14px] font-semibold tracking-[-0.01em] ${auto ? "text-paper" : "text-ink"}`}>Full autopilot</p>
-                <p className={`mt-1 text-[12px] leading-relaxed ${auto ? "text-paper/55" : "text-muted"}`}>Cadence writes and publishes on your rhythm by itself. Monitor everything and pause anytime.</p>
+                <p className={`mt-3 text-[14px] font-semibold tracking-[-0.01em] ${auto ? "text-mist" : "text-ink"}`}>Full autopilot</p>
+                <p className={`mt-1 text-[12px] leading-relaxed ${auto ? "text-mist/65" : "text-muted"}`}>Cadence writes and publishes on your rhythm by itself. Monitor everything and pause anytime.</p>
               </button>
             </div>
 
@@ -362,7 +362,7 @@ export function SchedulePage() {
                     disabled={pending}
                     aria-pressed={selected}
                     className={`relative rounded-xl border px-3 py-3 text-[12.5px] font-medium transition disabled:opacity-60 ${
-                      selected ? "border-ink bg-ink text-paper" : "border-line bg-white/55 text-ink/70 hover:border-ink/30 hover:text-ink"
+                      selected ? "border-primary bg-night text-mist" : "border-line bg-surface-2/55 text-ink/70 hover:border-ink/30 hover:text-ink"
                     }`}
                   >
                     {option.label}
@@ -434,13 +434,13 @@ export function SchedulePage() {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-8 lg:self-start">
-          <div className="overflow-hidden rounded-3xl bg-ink text-paper shadow-card">
+          <div className="overflow-hidden rounded-3xl bg-night text-mist shadow-card">
             <div className="relative p-6">
               <div className="pointer-events-none absolute inset-0 bg-dots-light opacity-25" />
               <div className="relative">
                 <p className="text-[10.5px] font-semibold uppercase tracking-[0.17em] text-lime">Up next</p>
                 <p className="mt-2.5 font-display text-[32px] leading-none">{formatInterval(settings.intervalMinutes)}</p>
-                <p className="mt-2 text-[12px] text-paper/50">
+                <p className="mt-2 text-[12px] text-mist/65">
                   {formatIntervalLabel(settings.intervalMinutes)} · {auto ? "Autopilot" : "Approval required"}
                 </p>
 
@@ -448,26 +448,26 @@ export function SchedulePage() {
                   <div className="mt-6 space-y-2.5">
                     {slots.map((slot, index) => (
                       <div key={slot} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
-                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${index === 0 ? "bg-lime text-ink" : "bg-white/10 text-paper/65"}`}>
+                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${index === 0 ? "bg-lime text-on-lime" : "bg-white/10 text-mist/65"}`}>
                           {index + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className={`truncate text-[12.5px] ${index === 0 ? "font-medium text-paper" : "text-paper/70"}`}>{formatDayAndTime(slot, timezone, clock)}</p>
-                          <p className="text-[10px] text-paper/35">{auto ? "Writes & publishes" : "Writes a draft for approval"}</p>
+                          <p className={`truncate text-[12.5px] ${index === 0 ? "font-medium text-mist" : "text-mist/70"}`}>{formatDayAndTime(slot, timezone, clock)}</p>
+                          <p className="text-[10px] text-mist/55">{auto ? "Writes & publishes" : "Writes a draft for approval"}</p>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                    <p className="flex items-center gap-2 text-[12.5px] font-medium text-paper/80">
+                    <p className="flex items-center gap-2 text-[12.5px] font-medium text-mist/80">
                       <Pause className="h-3.5 w-3.5 text-lime" aria-hidden="true" /> Automation is paused
                     </p>
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-paper/45">Turn automation on to see your next slots. You can still generate posts on demand from the dashboard.</p>
+                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-mist/60">Turn automation on to see your next slots. You can still generate posts on demand from the dashboard.</p>
                   </div>
                 )}
 
-                <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-paper/40">
+                <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-mist/55">
                   <Timer className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
                   {formatLongDate(new Date(clock), timezone)} · times in {timezone.replace(/_/g, " ")}
                 </div>

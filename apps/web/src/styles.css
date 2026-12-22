@@ -7,6 +7,7 @@
   --color-cream: #f3efe6;
   --color-cream-deep: #ebe5d8;
   --color-paper: #fcfaf5;
+  --color-surface-2: #ffffff;
   --color-ink: #131311;
   --color-ink-2: #1d1c19;
   --color-ink-3: #2b2925;
@@ -14,24 +15,88 @@
   --color-faint: #9a9488;
   --color-line: #e4ded2;
   --color-line-strong: #d2cbbc;
+  --color-night: #131311;
+  --color-mist: #fcfaf5;
+  --color-primary: #131311;
+  --color-primary-fg: #fcfaf5;
+  --color-primary-hover: #2b2925;
   --color-flame: #ff5a2f;
   --color-flame-deep: #e8461b;
+  --color-flame-hover: #ff6b43;
   --color-flame-soft: #ffe5db;
+  --color-flame-ink: #b23a17;
   --color-lime: #d7f278;
   --color-lime-soft: #eef8c9;
+  --color-lime-hover: #e1f890;
+  --color-on-lime: #131311;
   --color-moss: #2e6b4f;
   --color-moss-soft: #e3efe7;
   --color-info: #2c4e9e;
   --color-info-soft: #e7edfa;
   --color-danger: #a83b32;
   --color-danger-soft: #f8e3df;
+  --color-danger-solid: #a83b32;
+  --color-danger-solid-hover: #8f2f27;
   --color-warn: #85570b;
   --color-warn-soft: #f8ebcd;
   --color-slate-soft: #ece9e2;
+  --color-glow: rgba(255, 90, 47, 0.13);
+  --color-toast-bg: #131311;
+  --color-toast-fg: #fcfaf5;
+  --color-toast-border: rgba(255, 255, 255, 0.12);
+  --color-toast-shadow: 0 20px 50px -20px rgba(19, 19, 17, 0.5);
 
   --shadow-card: 0 1px 2px rgba(19, 19, 17, 0.04), 0 10px 30px -18px rgba(19, 19, 17, 0.18);
   --shadow-lift: 0 30px 80px -30px rgba(19, 19, 17, 0.32);
   --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(19, 19, 17, 0.04);
+  --shadow-selected: 0 0 0 2px rgba(19, 19, 17, 0.08);
+}
+
+/* Purple-green-dark palette: deep aubergine surfaces, violet brand accents, acid-green controls. */
+.dark {
+  color-scheme: dark;
+
+  --color-cream: #0b0714;
+  --color-cream-deep: #171029;
+  --color-paper: #141021;
+  --color-surface-2: #1c1632;
+  --color-ink: #f3edff;
+  --color-ink-2: #e7defc;
+  --color-ink-3: #d7cbf5;
+  --color-muted: #b3a5d1;
+  --color-faint: #8b7ca8;
+  --color-line: #2a2042;
+  --color-line-strong: #3e2f63;
+  --color-night: #1b1236;
+  --color-mist: #f7f2ff;
+  --color-primary: #9bf06b;
+  --color-primary-fg: #0b0714;
+  --color-primary-hover: #b2ff86;
+  --color-flame: #7444f5;
+  --color-flame-deep: #9d7bff;
+  --color-flame-hover: #6a37e8;
+  --color-flame-soft: #261a45;
+  --color-flame-ink: #cdb6ff;
+  --color-lime: #9bf06b;
+  --color-lime-soft: #14261b;
+  --color-lime-hover: #b2ff86;
+  --color-on-lime: #0b0714;
+  --color-moss: #72e0a0;
+  --color-moss-soft: #11291f;
+  --color-info: #9db9ff;
+  --color-info-soft: #17213f;
+  --color-danger: #ff9a90;
+  --color-danger-soft: #351921;
+  --color-danger-solid: #b93a33;
+  --color-danger-solid-hover: #a5302a;
+  --color-warn: #ffc56b;
+  --color-warn-soft: #32240f;
+  --color-slate-soft: #221a36;
+  --color-glow: rgba(155, 109, 255, 0.22);
+  --color-toast-bg: #1b1236;
+  --color-toast-fg: #f7f2ff;
+  --color-toast-border: rgba(205, 182, 255, 0.18);
+  --color-toast-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }
 
 @layer base {
@@ -78,22 +143,22 @@
   .btn-md { @apply h-11 px-5 text-sm; }
   .btn-lg { @apply h-13 px-7 text-[15px]; }
   .btn-primary {
-    @apply bg-ink text-paper shadow-[0_1px_0_rgba(255,255,255,0.14)_inset] hover:bg-ink-3;
+    @apply bg-primary text-primary-fg shadow-[0_1px_0_rgba(255,255,255,0.14)_inset] hover:bg-primary-hover;
   }
   .btn-flame {
-    @apply bg-flame text-ink shadow-[0_1px_0_rgba(255,255,255,0.28)_inset] hover:bg-[#ff6b43];
+    @apply bg-flame text-ink shadow-[0_1px_0_rgba(255,255,255,0.28)_inset] hover:bg-flame-hover;
   }
   .btn-lime {
-    @apply bg-lime text-ink hover:bg-[#e1f890];
+    @apply bg-lime text-on-lime hover:bg-lime-hover;
   }
   .btn-secondary {
-    @apply border border-line-strong bg-paper text-ink hover:border-ink/35 hover:bg-white;
+    @apply border border-line-strong bg-paper text-ink hover:border-ink/35 hover:bg-surface-2;
   }
   .btn-ghost {
     @apply text-ink/75 hover:bg-ink/[0.06] hover:text-ink;
   }
   .btn-danger {
-    @apply bg-danger text-white hover:bg-[#8f2f27];
+    @apply bg-danger-solid text-white hover:bg-danger-solid-hover;
   }
   .btn-danger-ghost {
     @apply text-danger hover:bg-danger-soft;
@@ -121,7 +186,7 @@
       transition hover:border-ink/35 hover:text-ink;
   }
   .chip-selected {
-    @apply border-ink bg-ink text-paper hover:border-ink hover:text-paper;
+    @apply border-primary bg-primary text-primary-fg hover:border-primary hover:text-primary-fg;
   }
   .link-underline {
     @apply underline decoration-ink/25 decoration-1 underline-offset-4 transition hover:decoration-ink;
@@ -137,6 +202,9 @@
 @utility bg-dots-light {
   background-image: radial-gradient(rgba(252, 250, 245, 0.16) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+@utility bg-hero-glow {
+  background-image: radial-gradient(ellipse at top right, var(--color-glow), transparent 56%);
 }
 @utility text-balance {
   text-wrap: balance;
@@ -192,6 +260,44 @@
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   animation: shimmer 1.6s infinite;
+}
+
+/* Dark-theme finishing touches for utilities compiled with static values. */
+.dark body {
+  background-image:
+    radial-gradient(1100px 540px at 88% -8%, rgba(116, 68, 245, 0.16), transparent 62%),
+    radial-gradient(900px 480px at 4% 104%, rgba(155, 240, 107, 0.07), transparent 58%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+.dark ::selection {
+  background: rgba(116, 68, 245, 0.55);
+  color: #ffffff;
+}
+.dark .bg-dots {
+  background-image: radial-gradient(rgba(205, 182, 255, 0.2) 1px, transparent 1px);
+}
+.dark .skeleton {
+  background: #211936;
+}
+.dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(205, 182, 255, 0.14), transparent);
+}
+.dark .shadow-card,
+.dark .card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 34px -20px rgba(0, 0, 0, 0.75);
+}
+.dark .shadow-lift {
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(155, 109, 255, 0.08);
+}
+.dark .shadow-soft {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.dark .shadow-selected {
+  box-shadow: 0 0 0 2px rgba(155, 240, 107, 0.24);
+}
+.dark input[type="range"] {
+  accent-color: var(--color-lime);
 }
 
 @media (prefers-reduced-motion: reduce) {

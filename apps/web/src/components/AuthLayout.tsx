@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import { Logo, Pill } from "./ui";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-cream">
-      <aside className="relative hidden min-h-screen w-[46%] max-w-[640px] flex-col justify-between overflow-hidden bg-ink p-10 text-paper lg:flex xl:p-14">
+      <aside className="relative hidden min-h-screen w-[46%] max-w-[640px] flex-col justify-between overflow-hidden bg-night p-10 text-mist lg:flex xl:p-14">
         <div className="pointer-events-none absolute inset-0 bg-dots-light opacity-40" />
         <div className="pointer-events-none absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-flame/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-lime/10 blur-3xl" />
@@ -20,12 +21,12 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             For people with something to say
           </p>
-          <h1 className="mt-6 font-display text-[clamp(3rem,4.8vw,4.4rem)] leading-[0.96] tracking-[-0.02em] text-paper">
+          <h1 className="mt-6 font-display text-[clamp(3rem,4.8vw,4.4rem)] leading-[0.96] tracking-[-0.02em] text-mist">
             Post like a person.
             <br />
             Show up like a <span className="italic text-lime">machine.</span>
           </h1>
-          <p className="mt-5 max-w-[410px] text-[15.5px] leading-[1.7] text-paper/60">
+          <p className="mt-5 max-w-[410px] text-[15.5px] leading-[1.7] text-mist/60">
             Cadence turns your niche and point of view into a steady stream of thoughtful posts — written in your voice, published on your rhythm, reviewed whenever you like.
           </p>
 
@@ -35,8 +36,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               "Approval mode by default — autopilot when you're ready",
               "A scheduler that keeps going while you're offline",
             ].map((line) => (
-              <div key={line} className="flex items-start gap-2.5 text-[13.5px] text-paper/75">
-                <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
+              <div key={line} className="flex items-start gap-2.5 text-[13.5px] text-mist/75">
+                <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-lime text-on-lime">
                   <Check className="h-3 w-3" strokeWidth={2.8} aria-hidden="true" />
                 </span>
                 {line}
@@ -52,35 +53,41 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-flame text-[11px] font-bold text-ink">AR</span>
                 <div>
                   <p className="text-[12.5px] font-semibold leading-tight">Alex Rivera</p>
-                  <p className="text-[10.5px] text-paper/40">@alexbuilds</p>
+                  <p className="text-[10.5px] text-mist/60">@alexbuilds</p>
                 </div>
               </div>
               <Pill tone="success" dot>Published</Pill>
             </div>
-            <p className="mt-3 text-[13.5px] leading-[1.6] text-paper/90">
+            <p className="mt-3 text-[13.5px] leading-[1.6] text-mist/90">
               A model that is 90% right is still a tool. A workflow that catches the other 10% is a product.
             </p>
-            <p className="mt-3 flex items-center gap-2 text-[11px] text-paper/35">
+            <p className="mt-3 flex items-center gap-2 text-[11px] text-mist/55">
               <span className="h-1.5 w-1.5 rounded-full bg-lime" /> Cadence is running while you're not.
             </p>
           </div>
-          <p className="mt-5 text-[11px] text-paper/35">Official X API · OAuth 2.0 with PKCE · Encrypted tokens</p>
+          <p className="mt-5 text-[11px] text-mist/55">Official X API · OAuth 2.0 with PKCE · Encrypted tokens</p>
         </div>
       </aside>
 
       <div className="relative flex min-h-screen flex-1 flex-col">
         <div className="flex items-center justify-between p-5 lg:hidden">
           <Logo />
-          <Link to="/" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted transition hover:text-ink">
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Home
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted transition hover:text-ink">
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Home
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
-        <Link
-          to="/"
-          className="absolute right-8 top-7 hidden items-center gap-1.5 text-[12.5px] font-medium text-muted transition hover:text-ink lg:inline-flex"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to home
-        </Link>
+        <div className="absolute right-8 top-7 hidden items-center gap-4 lg:flex">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted transition hover:text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to home
+          </Link>
+          <ThemeToggle />
+        </div>
         <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:py-16">
           <div className="w-full max-w-[400px] animate-fade-up">{children}</div>
         </div>

@@ -428,7 +428,7 @@ export function SettingsPage() {
 
           <section className="card p-5 sm:p-7">
             <div className="flex items-start gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-flame-soft text-[#B23A17]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-flame-soft text-flame-ink">
                 <Save className="h-4.5 w-4.5" aria-hidden="true" strokeWidth={1.9} />
               </span>
               <div>
@@ -460,7 +460,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => patch({ style: style.id })}
                       aria-pressed={selected}
-                      className={`rounded-2xl border p-3 text-left transition ${selected ? "border-ink bg-lime-soft/60" : "border-line bg-white/50 hover:border-ink/25 hover:bg-white"}`}
+                      className={`rounded-2xl border p-3 text-left transition ${selected ? "border-primary bg-lime-soft/60" : "border-line bg-surface-2/50 hover:border-ink/25 hover:bg-surface-2"}`}
                     >
                       <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-ink">
                         {style.label}
@@ -491,7 +491,7 @@ export function SettingsPage() {
                   <p className="label mb-0">Intensity</p>
                   <p className="mt-1 text-[12px] text-muted">How strongly should Cadence push its opinions?</p>
                 </div>
-                <span className="rounded-full bg-ink px-3 py-1 text-[11.5px] font-semibold text-paper">{intensity.level} · {intensity.label}</span>
+                <span className="rounded-full bg-primary px-3 py-1 text-[11.5px] font-semibold text-primary-fg">{intensity.level} · {intensity.label}</span>
               </div>
               <input
                 type="range"
@@ -519,7 +519,7 @@ export function SettingsPage() {
                   <label htmlFor="postLength" className="label mb-0">Post length</label>
                   <p className="mt-1 text-[12px] text-muted">How long should each post be? Cadence aims for a range around your target — no need to hit an exact count.</p>
                 </div>
-                <span className="whitespace-nowrap rounded-full bg-ink px-3 py-1 text-[11.5px] font-semibold text-paper">
+                <span className="whitespace-nowrap rounded-full bg-primary px-3 py-1 text-[11.5px] font-semibold text-primary-fg">
                   {draft.postLength} chars · ~{lengthRange.estimatedWords} words
                 </span>
               </div>
@@ -826,7 +826,7 @@ export function SettingsPage() {
                   <div className="mt-4">
                     <InfoNote tone="warn">
                       <XIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>X API credentials aren't configured on this server yet. Add <code className="rounded bg-black/5 px-1 py-0.5 text-[11px]">X_CLIENT_ID</code>, <code className="rounded bg-black/5 px-1 py-0.5 text-[11px]">X_CLIENT_SECRET</code>, and a matching callback URL to connect a real account.</span>
+                      <span>X API credentials aren't configured on this server yet. Add <code className="rounded bg-ink/10 px-1 py-0.5 text-[11px]">X_CLIENT_ID</code>, <code className="rounded bg-ink/10 px-1 py-0.5 text-[11px]">X_CLIENT_SECRET</code>, and a matching callback URL to connect a real account.</span>
                     </InfoNote>
                     {showSimulation ? (
                       <button

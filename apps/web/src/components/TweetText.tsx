@@ -14,7 +14,7 @@ export function TweetText({ text, className }: { text: string; className?: strin
               href={token.href}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="text-[#B33F19] underline decoration-flame/40 underline-offset-2 transition hover:decoration-flame"
+              className="text-flame-ink underline decoration-flame/40 underline-offset-2 transition hover:decoration-flame"
             >
               {token.value}
             </a>

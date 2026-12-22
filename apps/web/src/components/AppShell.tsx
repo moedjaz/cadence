@@ -19,6 +19,7 @@ import type { DashboardData } from "../lib/types";
 import { resolveNicheLabel } from "@cadence/core/options";
 import { useAuth } from "../context/AuthContext";
 import { Avatar, Logo, Pill } from "./ui";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
   { to: "/app", label: "Overview", icon: LayoutDashboard, end: true },
@@ -60,16 +61,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="px-4">
         <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.17em] text-paper/40">Your space</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${active ? "bg-lime text-ink" : "bg-white/10 text-paper/65"}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-ink" : "bg-paper/50"}`} />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.17em] text-mist/55">Your space</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${active ? "bg-lime text-on-lime" : "bg-white/10 text-mist/65"}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-on-lime" : "bg-mist/50"}`} />
               {active ? "Active" : "Paused"}
             </span>
           </div>
-          <p className="mt-2.5 line-clamp-1 font-display text-[23px] leading-tight text-paper" title={nicheLabel}>
+          <p className="mt-2.5 line-clamp-1 font-display text-[23px] leading-tight text-mist" title={nicheLabel}>
             {nicheLabel || "Your niche"}
           </p>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-paper/50">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-mist/65">
             <span>{currentSettings?.publishingMode === "auto" ? "Autopilot" : "Approval mode"}</span>
             <span>·</span>
             <span>{currentSettings ? formatIntervalLabel(currentSettings.intervalMinutes) : "—"}</span>
@@ -84,7 +85,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav className="mt-6 flex-1 space-y-1 px-3" aria-label="Workspace">
-        <p className="mb-2 px-3.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-paper/35">Workspace</p>
+        <p className="mb-2 px-3.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-mist/55">Workspace</p>
         {NAV.map((item) => {
           const Icon = item.icon;
           return (
@@ -95,7 +96,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               onClick={onNavigate}
               className={({ isActive }) =>
                 `relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-colors duration-150 ${
-                  isActive ? "bg-white/[0.09] text-paper" : "text-paper/55 hover:bg-white/[0.05] hover:text-paper"
+                  isActive ? "bg-white/[0.09] text-mist" : "text-mist/70 hover:bg-white/[0.05] hover:text-mist"
                 }`
               }
             >
@@ -123,13 +124,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <div className="min-w-0 flex-1">
               {account ? (
                 <>
-                  <p className="truncate text-[12.5px] font-semibold text-paper">{account.name}</p>
-                  <p className="truncate text-[11px] text-paper/45">@{account.username}</p>
+                  <p className="truncate text-[12.5px] font-semibold text-mist">{account.name}</p>
+                  <p className="truncate text-[11px] text-mist/60">@{account.username}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-[12.5px] font-semibold text-paper">No X account yet</p>
-                  <p className="text-[11px] text-paper/45">Connect one to start publishing</p>
+                  <p className="text-[12.5px] font-semibold text-mist">No X account yet</p>
+                  <p className="text-[11px] text-mist/45">Connect one to start publishing</p>
                 </>
               )}
             </div>
@@ -138,7 +139,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             ) : null}
           </div>
           {account?.isSimulated ? (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[10.5px] text-paper/40">
+            <p className="mt-2.5 flex items-center gap-1.5 text-[10.5px] text-mist/55">
               <FlaskConical className="h-3 w-3" aria-hidden="true" /> Simulated X account
             </p>
           ) : null}
@@ -146,7 +147,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <NavLink
               to="/app/settings"
               onClick={onNavigate}
-              className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-lime transition hover:text-[#e4f99d]"
+              className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-lime transition hover:text-lime-hover"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Connect X in Settings
             </NavLink>
@@ -155,13 +156,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
         <div className="flex items-center gap-2.5 px-1">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-medium text-paper/85">{user?.name}</p>
-            <p className="truncate text-[10.5px] text-paper/40">{user?.email}</p>
+            <p className="truncate text-[12px] font-medium text-mist/85">{user?.name}</p>
+            <p className="truncate text-[10.5px] text-mist/55">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="rounded-full p-2 text-paper/50 transition hover:bg-white/10 hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60"
+            className="rounded-full p-2 text-mist/50 transition hover:bg-white/10 hover:text-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60"
             aria-label="Sign out"
             title="Sign out"
           >
@@ -198,18 +199,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-cream">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col bg-ink lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col bg-night lg:flex">
         <SidebarContent />
       </aside>
 
       {drawerOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
-          <aside className="absolute inset-y-0 left-0 flex w-[282px] max-w-[86vw] flex-col bg-ink shadow-lift animate-fade-in">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+          <aside className="absolute inset-y-0 left-0 flex w-[282px] max-w-[86vw] flex-col bg-night shadow-lift animate-fade-in">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="absolute right-3 top-5 z-10 rounded-full p-2 text-paper/60 transition hover:bg-white/10 hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60"
+              className="absolute right-3 top-5 z-10 rounded-full p-2 text-mist/60 transition hover:bg-white/10 hover:text-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60"
               aria-label="Close navigation"
             >
               <X className="h-4.5 w-4.5" />
@@ -220,8 +221,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
 
       <div className="lg:pl-[264px]">
-        <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-line bg-cream/90 px-4 backdrop-blur-md sm:px-6 lg:hidden">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-30 flex h-[60px] items-center gap-3 border-b border-line bg-cream/85 px-4 backdrop-blur-md sm:px-6 lg:justify-end lg:px-10">
+          <div className="flex flex-1 items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -234,14 +235,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <NavLink
             to="/app/settings"
-            className="flex items-center gap-2 rounded-full border border-line bg-paper py-1 pl-1 pr-3 text-[12px] font-medium text-ink/75 shadow-soft"
+            className="hidden items-center gap-2 rounded-full border border-line bg-paper py-1 pl-1 pr-3 text-[12px] font-medium text-ink/75 shadow-soft sm:flex lg:hidden"
           >
             <Avatar account={xAccount} name={user?.name ?? "You"} size="xs" />
             <span className="max-w-[110px] truncate">{xAccount ? `@${xAccount.username}` : "Connect X"}</span>
           </NavLink>
+          <ThemeToggle />
         </header>
 
-        <main className="mx-auto w-full max-w-[1260px] px-4 pb-16 pt-5 sm:px-7 sm:pt-8 lg:px-10 lg:pb-20 lg:pt-10">
+        <main className="mx-auto w-full max-w-[1260px] px-4 pb-16 pt-5 sm:px-7 sm:pt-8 lg:px-10 lg:pb-20 lg:pt-8">
           {user?.isDemo ? (
             <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-ink/10 bg-lime-soft px-4 py-3 text-[12.5px] leading-relaxed text-ink/80">
               <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

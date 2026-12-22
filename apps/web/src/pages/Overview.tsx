@@ -44,7 +44,7 @@ import { EmptyState, ErrorNote, Pill, Spinner } from "../components/ui";
 
 const ACTIVITY_ICONS: Record<string, { icon: typeof Sparkles; className: string }> = {
   tweet_published: { icon: CheckCircle2, className: "bg-moss-soft text-moss" },
-  tweet_generated: { icon: Sparkles, className: "bg-flame-soft text-[#B23A17]" },
+  tweet_generated: { icon: Sparkles, className: "bg-flame-soft text-flame-ink" },
   tweet_queued: { icon: Clock3, className: "bg-info-soft text-info" },
   tweet_failed: { icon: AlertTriangle, className: "bg-danger-soft text-danger" },
   tweet_rejected: { icon: XCircle, className: "bg-slate-soft text-muted" },
@@ -271,41 +271,41 @@ export function OverviewPage() {
 
       {config.aiIsDemo && !user?.isDemo ? (
         <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-paper px-4 py-3 text-[12.5px] leading-relaxed text-muted">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-flame" aria-hidden="true" />
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-flame-ink" aria-hidden="true" />
           <span>
             <span className="font-medium text-ink">Demo writer is active.</span> Drafts come from Cadence's built-in sample writer because no AI provider key is configured on this server.
           </span>
         </div>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[2rem] bg-ink p-6 text-paper shadow-lift sm:p-8">
+      <section className="relative overflow-hidden rounded-[2rem] bg-night p-6 text-mist shadow-lift sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-dots-light opacity-30" />
         <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-flame/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-lime/10 blur-3xl" />
         <div className="relative grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${active ? "bg-lime text-ink" : "bg-white/10 text-paper/70"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-ink animate-pulse-dot" : "bg-paper/50"}`} />
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${active ? "bg-lime text-on-lime" : "bg-white/10 text-mist/70"}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-on-lime animate-pulse-dot" : "bg-mist/50"}`} />
                 {active ? "Automation active" : "Automation paused"}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-paper/65">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-mist/65">
                 {auto ? <Play className="h-3 w-3 text-lime" aria-hidden="true" /> : <CheckCircle2 className="h-3 w-3 text-lime" aria-hidden="true" />}
                 {auto ? "Full autopilot" : "Approval required"}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-paper/65">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-mist/65">
                 {formatIntervalLabel(settings.intervalMinutes)}
               </span>
             </div>
 
-            <h2 className="mt-4 font-display text-[clamp(2rem,4.2vw,3.1rem)] leading-[1.0] tracking-[-0.02em] text-paper">
+            <h2 className="mt-4 font-display text-[clamp(2rem,4.2vw,3.1rem)] leading-[1.0] tracking-[-0.02em] text-mist">
               {active
                 ? auto
                   ? "Autopilot is running."
                   : "Drafts are on their way."
                 : "Automation is taking a breather."}
             </h2>
-            <p className="mt-2.5 max-w-[520px] text-[13.5px] leading-relaxed text-paper/55">
+            <p className="mt-2.5 max-w-[520px] text-[13.5px] leading-relaxed text-mist/65">
               {active
                 ? auto
                   ? `Cadence will write and publish your next ${nicheLabel} post automatically. Everything stays visible below.`
@@ -316,8 +316,8 @@ export function OverviewPage() {
             {active && settings.nextRunAt ? (
               <div className="mt-6 max-w-[480px]">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[12px] text-paper/45">Next post</p>
-                  <p className="text-[12px] text-paper/45">{formatDayAndTime(settings.nextRunAt, timezone, clock)}</p>
+                  <p className="text-[12px] text-mist/60">Next post</p>
+                  <p className="text-[12px] text-mist/60">{formatDayAndTime(settings.nextRunAt, timezone, clock)}</p>
                 </div>
                 <p className="mt-1 font-display text-[34px] leading-none text-lime sm:text-[40px]">
                   {countdown.due ? "Any moment now" : `in ${formatCountdown(settings.nextRunAt, clock, true)}`}
@@ -325,12 +325,12 @@ export function OverviewPage() {
                 <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-lime transition-[width] duration-1000" style={{ width: `${Math.min(100, countdown.due ? 100 : Math.max(progress, 2))}%` }} />
                 </div>
-                <p className="mt-2 text-[11px] text-paper/35">
+                <p className="mt-2 text-[11px] text-mist/55">
                   {settings.lastRunAt ? `Last created ${relativeTime(settings.lastRunAt, clock)}` : "First post after setup"} · times shown in {timezone.replace(/_/g, " ")}
                 </p>
               </div>
             ) : (
-              <p className="mt-5 text-[12.5px] text-paper/45">
+              <p className="mt-5 text-[12.5px] text-mist/60">
                 {active
                   ? "The next slot will be scheduled shortly."
                   : `Resume whenever you're ready — your next post will be scheduled on your rhythm (${formatIntervalLabel(settings.intervalMinutes).toLowerCase()}).`}
@@ -341,7 +341,7 @@ export function OverviewPage() {
               {active ? (
                 <button
                   type="button"
-                  className="btn btn-md border border-white/15 bg-white/[0.07] text-paper hover:bg-white/[0.13]"
+                  className="btn btn-md border border-white/15 bg-white/[0.07] text-mist hover:bg-white/[0.13]"
                   onClick={() => statusMutation.mutate("paused")}
                   disabled={statusMutation.isPending}
                 >
@@ -359,7 +359,7 @@ export function OverviewPage() {
                   Resume automation
                 </button>
               )}
-              <Link to="/app/schedule" className="btn btn-md border border-white/15 bg-transparent text-paper/80 hover:bg-white/[0.07] hover:text-paper">
+              <Link to="/app/schedule" className="btn btn-md border border-white/15 bg-transparent text-mist/80 hover:bg-white/[0.07] hover:text-mist">
                 <CalendarClock className="h-4 w-4" aria-hidden="true" /> Schedule &amp; mode
               </Link>
             </div>
@@ -367,21 +367,21 @@ export function OverviewPage() {
 
           <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 backdrop-blur-sm">
             <div className="flex items-center justify-between">
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-paper/40">Up next</p>
-              <CalendarClock className="h-4 w-4 text-paper/35" aria-hidden="true" />
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-mist/55">Up next</p>
+              <CalendarClock className="h-4 w-4 text-mist/35" aria-hidden="true" />
             </div>
             {active && upcoming.length > 0 ? (
               <div className="mt-4 space-y-3">
                 {upcoming.map((slot, index) => (
                   <div key={slot} className="flex items-center gap-3">
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${index === 0 ? "bg-lime text-ink" : "bg-white/10 text-paper/60"}`}>
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${index === 0 ? "bg-lime text-on-lime" : "bg-white/10 text-mist/60"}`}>
                       {index + 1}
                     </span>
                     <div className="min-w-0">
-                      <p className={`truncate text-[12.5px] font-medium ${index === 0 ? "text-paper" : "text-paper/65"}`}>
+                      <p className={`truncate text-[12.5px] font-medium ${index === 0 ? "text-mist" : "text-mist/65"}`}>
                         {formatDayAndTime(slot, timezone, clock)}
                       </p>
-                      <p className="text-[10.5px] text-paper/35">
+                      <p className="text-[10.5px] text-mist/55">
                         {auto ? "Auto-publish" : "Draft for approval"}
                       </p>
                     </div>
@@ -390,13 +390,13 @@ export function OverviewPage() {
               </div>
             ) : (
               <div className="mt-4">
-                <p className="font-display text-[26px] leading-tight text-paper/85">The room is yours.</p>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-paper/45">
+                <p className="font-display text-[26px] leading-tight text-mist/85">The room is yours.</p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-mist/60">
                   {active ? "Your next slot is being calculated." : "No new drafts or automatic posts while paused. You can still generate one on demand anytime."}
                 </p>
               </div>
             )}
-            <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-paper/40">
+            <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-mist/55">
               <span className={`h-1.5 w-1.5 rounded-full ${worker.online ? "bg-lime" : "bg-flame"}`} />
               {worker.online ? "Worker online" : "Worker offline"} · {auto ? "Autopilot" : "Approval mode"}
             </div>
@@ -432,7 +432,7 @@ export function OverviewPage() {
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">Created · 7 days</span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-flame-soft text-[#B23A17]"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /></span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-flame-soft text-flame-ink"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /></span>
           </div>
           <p className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.04em] text-ink">{stats.generatedLast7Days}</p>
           <p className="mt-2 text-[11.5px] text-muted">Drafts and autopilot posts</p>

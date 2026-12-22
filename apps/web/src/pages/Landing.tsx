@@ -28,6 +28,7 @@ import { plausibleTimezone } from "../lib/format";
 import type { AuthResponse } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import { BrandMark, Logo, Pill, Spinner, XLogo, X_PROFILE_URL } from "../components/ui";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -105,21 +106,21 @@ function HeroPreview() {
       <div className="absolute -inset-10 -z-10 rounded-[3rem] bg-dots opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
       <div className="absolute -right-10 -top-12 -z-10 h-48 w-48 rounded-full bg-flame/20 blur-3xl" />
 
-      <div className="relative rotate-[1.3deg] rounded-[30px] border border-ink/10 bg-ink p-2 shadow-lift">
+      <div className="relative rotate-[1.3deg] rounded-[30px] border border-ink/10 bg-night p-2 shadow-lift">
         <div className="overflow-hidden rounded-[23px] bg-paper">
           <div className="flex min-h-[410px]">
-            <div className="hidden w-[70px] shrink-0 flex-col items-center gap-2.5 bg-ink py-4 sm:flex">
+            <div className="hidden w-[70px] shrink-0 flex-col items-center gap-2.5 bg-night py-4 sm:flex">
               <BrandMark className="mb-3 h-8 w-8" />
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-lime">
                 <Layers className="h-4 w-4" />
               </span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-paper/35">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-mist/35">
                 <Repeat2 className="h-4 w-4" />
               </span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-paper/35">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-mist/35">
                 <CalendarClock className="h-4 w-4" />
               </span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-paper/35">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-mist/35">
                 <PencilLine className="h-4 w-4" />
               </span>
             </div>
@@ -130,17 +131,17 @@ function HeroPreview() {
                 <Pill tone="success" dot>Autopilot</Pill>
               </div>
 
-              <div className="mt-3 overflow-hidden rounded-2xl bg-ink p-4 text-paper">
+              <div className="mt-3 overflow-hidden rounded-2xl bg-night p-4 text-mist">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-paper/40">Next post</p>
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-mist/55">Next post</p>
                     <p className="mt-1.5 font-display text-[36px] leading-none tracking-[-0.01em]">in 2h 14m</p>
                   </div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-ink">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-on-lime">
                     <Sparkles className="h-3.5 w-3.5" />
                   </span>
                 </div>
-                <div className="mt-3.5 flex items-center gap-2 text-[10.5px] text-paper/50">
+                <div className="mt-3.5 flex items-center gap-2 text-[10.5px] text-mist/65">
                   <span className="inline-flex items-center gap-1"><Clock3 className="h-3 w-3" /> Every 3.5 hours</span>
                   <span>·</span>
                   <span>AI &amp; Technology</span>
@@ -153,14 +154,14 @@ function HeroPreview() {
                   { label: "Awaiting", value: "2" },
                   { label: "This week", value: "11" },
                 ].map((stat) => (
-                  <div key={stat.label} className="rounded-xl border border-line bg-white px-2.5 py-2.5">
+                  <div key={stat.label} className="rounded-xl border border-line bg-surface-2 px-2.5 py-2.5">
                     <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-faint">{stat.label}</p>
                     <p className="mt-0.5 text-[19px] font-semibold tracking-[-0.03em] text-ink">{stat.value}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-3 rounded-2xl border border-line bg-white p-3.5">
+              <div className="mt-3 rounded-2xl border border-line bg-surface-2 p-3.5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-flame-soft text-[11px] font-bold text-ink">AR</span>
                   <div className="min-w-0 flex-1">
@@ -195,9 +196,9 @@ function HeroPreview() {
       <div className="animate-float-slow delay-2 absolute -bottom-7 -left-3 hidden w-[240px] -rotate-[2deg] rounded-2xl border border-line bg-paper p-3.5 shadow-card md:block lg:-left-9">
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-            <Sparkles className="h-3 w-3 text-flame" /> Fresh draft
+            <Sparkles className="h-3 w-3 text-flame-ink" /> Fresh draft
           </span>
-          <span className="rounded-full bg-lime px-2 py-0.5 text-[9.5px] font-bold text-ink">New</span>
+          <span className="rounded-full bg-lime px-2 py-0.5 text-[9.5px] font-bold text-on-lime">New</span>
         </div>
         <p className="mt-2 text-[11.5px] leading-[1.5] text-ink">
           The real automation win isn't doing the same work faster. It's deleting the work that only existed because software couldn't talk to itself.
@@ -246,13 +247,14 @@ export function LandingPage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Made by moedjaz on X (opens in a new tab)"
-              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink py-1 pl-1.5 pr-2 text-[10.5px] font-semibold tracking-[-0.01em] text-paper shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-flame hover:text-ink sm:gap-2 sm:py-1.5 sm:pl-2 sm:pr-2.5 sm:text-[11.5px]"
+              title="Made by moedjaz on X"
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-night p-1.5 text-[10.5px] font-semibold tracking-[-0.01em] text-mist shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-flame hover:text-ink sm:py-1.5 sm:pl-2 sm:pr-2.5 sm:text-[11.5px]"
             >
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/10 text-lime transition group-hover:bg-ink/10 group-hover:text-ink">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/10 text-lime transition group-hover:bg-black/10 group-hover:text-ink">
                 <XLogo className="h-2.5 w-2.5" />
               </span>
-              <span className="whitespace-nowrap">Made by moedjaz</span>
-              <ArrowUpRight className="hidden h-3 w-3 text-paper/50 transition group-hover:text-ink sm:block" aria-hidden="true" />
+              <span className="hidden whitespace-nowrap sm:inline">Made by moedjaz</span>
+              <ArrowUpRight className="hidden h-3 w-3 text-mist/50 transition group-hover:text-ink sm:block" aria-hidden="true" />
             </a>
           </div>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
@@ -275,16 +277,20 @@ export function LandingPage() {
                 </Link>
               </>
             )}
+            <ThemeToggle />
           </div>
-          <button
-            type="button"
-            className="rounded-full p-2 text-ink transition hover:bg-ink/5 md:hidden"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-1.5 md:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="rounded-full p-2 text-ink transition hover:bg-ink/5"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
         {menuOpen ? (
           <div className="border-t border-line bg-paper px-5 pb-5 pt-3 md:hidden">
@@ -316,7 +322,7 @@ export function LandingPage() {
 
       <main>
         <section className="relative">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-[radial-gradient(ellipse_at_top_right,rgba(255,90,47,0.13),transparent_56%)]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-hero-glow" />
           <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-5 pb-20 pt-14 sm:px-7 sm:pt-20 lg:grid-cols-[1.14fr_0.86fr] lg:gap-10 lg:pb-28 lg:pt-24">
             <div>
               <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-line bg-paper/80 py-1.5 pl-2 pr-3.5 text-[12px] font-medium text-ink/75 shadow-soft">
@@ -329,7 +335,7 @@ export function LandingPage() {
               <h1 className="animate-fade-up delay-1 mt-6 font-display text-[clamp(2.9rem,6.9vw,5.4rem)] leading-[0.95] tracking-[-0.025em] text-ink">
                 Stay visible on X.
                 <br />
-                Without <span className="italic text-flame">living</span> on X.
+                Without <span className="italic text-flame-ink">living</span> on X.
               </h1>
 
               <p className="animate-fade-up delay-2 mt-6 max-w-[500px] text-[17px] leading-[1.65] text-muted sm:text-[18px]">
@@ -363,16 +369,16 @@ export function LandingPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Made by moedjaz on X (opens in a new tab)"
-                className="group absolute -top-4 left-1 z-20 inline-flex -rotate-[4deg] items-center gap-2 rounded-2xl border border-ink/15 bg-lime px-2.5 py-2 text-ink shadow-lift transition duration-200 hover:rotate-0 hover:scale-[1.04] sm:left-2 sm:top-12 lg:-left-6"
+                className="group absolute -top-4 left-1 z-20 inline-flex -rotate-[4deg] items-center gap-2 rounded-2xl border border-on-lime/15 bg-lime px-2.5 py-2 text-on-lime shadow-lift transition duration-200 hover:rotate-0 hover:scale-[1.04] sm:left-2 sm:top-12 lg:-left-6"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-lime">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-night text-lime">
                   <XLogo className="h-3 w-3" />
                 </span>
                 <span className="leading-none">
-                  <span className="block text-[8.5px] font-semibold uppercase tracking-[0.16em] text-ink/55">Made by</span>
+                  <span className="block text-[8.5px] font-semibold uppercase tracking-[0.16em] text-on-lime/75">Made by</span>
                   <span className="mt-0.5 block text-[12.5px] font-bold tracking-[-0.01em]">moedjaz</span>
                 </span>
-                <span className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink/10 transition group-hover:bg-ink group-hover:text-lime">
+                <span className="ml-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-night/10 transition group-hover:bg-night group-hover:text-lime">
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </a>
@@ -426,7 +432,7 @@ export function LandingPage() {
                   </div>
                   <div className="rounded-2xl border border-ink/15 bg-lime-soft/70 p-4 shadow-soft">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.13em] text-ink/55">Cadence — your voice</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.13em] text-ink/75">Cadence — your voice</span>
                       <span className="rounded-full bg-moss-soft px-2 py-0.5 text-[10px] font-semibold text-moss">On brand</span>
                     </div>
                     <p className="mt-3 text-[13.5px] font-medium leading-relaxed text-ink">
@@ -439,29 +445,29 @@ export function LandingPage() {
                 </p>
               </div>
 
-              <div className="card flex flex-col justify-between overflow-hidden bg-ink p-6 text-paper sm:p-8 lg:col-span-5">
+              <div className="card flex flex-col justify-between overflow-hidden bg-night p-6 text-mist sm:p-8 lg:col-span-5">
                 <div>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-lime text-ink">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-lime text-on-lime">
                     <Repeat2 className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-5 font-display text-[31px] leading-tight tracking-[-0.015em]">Two ways to run it.</h3>
-                  <p className="mt-3 text-[14px] leading-relaxed text-paper/60">
+                  <p className="mt-3 text-[14px] leading-relaxed text-mist/60">
                     Keep your hands on the wheel, or hand over the keys. Both modes share the same voice, niche and posting rhythm.
                   </p>
                 </div>
                 <div className="mt-7 space-y-2.5">
                   <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-paper"><Check className="h-4 w-4" /></span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-mist"><Check className="h-4 w-4" /></span>
                     <div>
                       <p className="text-[13px] font-semibold">Approval required</p>
-                      <p className="text-[11.5px] text-paper/45">Drafts wait for your nod. Edit first if you like.</p>
+                      <p className="text-[11.5px] text-mist/60">Drafts wait for your nod. Edit first if you like.</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 rounded-2xl bg-lime px-4 py-3 text-ink">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-lime"><Sparkles className="h-4 w-4" /></span>
+                  <div className="flex items-center gap-3 rounded-2xl bg-lime px-4 py-3 text-on-lime">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-night text-lime"><Sparkles className="h-4 w-4" /></span>
                     <div>
                       <p className="text-[13px] font-semibold">Full autopilot</p>
-                      <p className="text-[11.5px] text-ink/60">Writes and publishes on schedule. Pause anytime.</p>
+                      <p className="text-[11.5px] text-on-lime/60">Writes and publishes on schedule. Pause anytime.</p>
                     </div>
                   </div>
                 </div>
@@ -471,7 +477,7 @@ export function LandingPage() {
                 const Icon = feature.icon;
                 return (
                   <div key={feature.title} className="card p-6 sm:p-7 lg:col-span-4">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-flame-soft text-[#B23A17]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-flame-soft text-flame-ink">
                       <Icon className="h-[19px] w-[19px]" aria-hidden="true" strokeWidth={1.9} />
                     </span>
                     <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">{feature.title}</h3>
@@ -501,7 +507,7 @@ export function LandingPage() {
               {STEPS.map((step, index) => (
                 <div key={step.n} className="relative rounded-3xl border border-line bg-cream/60 p-6 sm:p-7">
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-[46px] leading-none text-flame">{step.n}</span>
+                    <span className="font-display text-[46px] leading-none text-flame-ink">{step.n}</span>
                     {index < STEPS.length - 1 ? (
                       <ArrowRight className="hidden h-4 w-4 text-faint md:block" aria-hidden="true" />
                     ) : (
@@ -518,19 +524,19 @@ export function LandingPage() {
 
         <section id="modes" className="scroll-mt-24 py-20 sm:py-28">
           <div className="mx-auto max-w-[1200px] px-5 sm:px-7">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-ink px-6 py-10 text-paper sm:px-10 sm:py-14 lg:px-14 lg:py-16">
+            <div className="relative overflow-hidden rounded-[2.5rem] bg-night px-6 py-10 text-mist sm:px-10 sm:py-14 lg:px-14 lg:py-16">
               <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-flame/20 blur-3xl" />
               <div className="pointer-events-none absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-lime/10 blur-3xl" />
               <div className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-lime">Your voice. Your rules.</p>
-                  <h2 className="mt-4 font-display text-[clamp(2.4rem,5vw,3.9rem)] leading-[0.98] tracking-[-0.02em] text-paper text-balance">
+                  <h2 className="mt-4 font-display text-[clamp(2.4rem,5vw,3.9rem)] leading-[0.98] tracking-[-0.02em] text-mist text-balance">
                     You decide how much <span className="italic text-lime">autonomy</span> it gets.
                   </h2>
-                  <p className="mt-5 max-w-[420px] text-[15px] leading-[1.7] text-paper/60">
+                  <p className="mt-5 max-w-[420px] text-[15px] leading-[1.7] text-mist/60">
                     Some accounts want a copilot. Some want a ghost. Cadence gives you both, with the same careful writing and the same rhythm underneath.
                   </p>
-                  <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-paper/55">
+                  <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-mist/55">
                     <span className="inline-flex items-center gap-1.5"><PauseCircle className="h-4 w-4 text-lime" /> Pause in one click</span>
                     <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-lime" /> 3–4 hour default cadence</span>
                     <span className="inline-flex items-center gap-1.5"><LockKeyhole className="h-4 w-4 text-lime" /> Official X OAuth</span>
@@ -554,18 +560,18 @@ export function LandingPage() {
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-3xl bg-lime p-5 text-ink shadow-lift sm:p-6">
+                  <div className="rounded-3xl bg-lime p-5 text-on-lime shadow-lift sm:p-6">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">Mode 02</span>
-                      <span className="rounded-full bg-ink px-2.5 py-1 text-[10.5px] font-semibold text-lime">Hands-off</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-on-lime/75">Mode 02</span>
+                      <span className="rounded-full bg-night px-2.5 py-1 text-[10.5px] font-semibold text-lime">Hands-off</span>
                     </div>
                     <h3 className="mt-4 font-display text-[28px] leading-none tracking-[-0.01em]">Full autopilot</h3>
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-ink/65">For staying consistent without opening the app every day.</p>
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-on-lime/65">For staying consistent without opening the app every day.</p>
                     <ul className="mt-5 space-y-3 text-[13px]">
                       {["Cadence writes a fresh draft on schedule", "Guardrails check length and duplicate risk", "It publishes through the official X API", "You monitor everything and can pause anytime"].map((line) => (
                         <li key={line} className="flex items-start gap-2.5">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={2.5} />
-                          <span className="text-ink/80">{line}</span>
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-on-lime" strokeWidth={2.5} />
+                          <span className="text-on-lime/80">{line}</span>
                         </li>
                       ))}
                     </ul>
@@ -632,11 +638,11 @@ export function LandingPage() {
               <div className="pointer-events-none absolute inset-0 bg-dots opacity-[0.18]" />
               <div className="relative flex flex-col items-start justify-between gap-7 md:flex-row md:items-end">
                 <div className="max-w-[640px]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/60">Ready when you are</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">Ready when you are</p>
                   <h2 className="mt-3 font-display text-[clamp(2.5rem,5.5vw,4.4rem)] leading-[0.96] tracking-[-0.025em] text-ink text-balance">
                     Your next post is already half-written.
                   </h2>
-                  <p className="mt-4 max-w-[470px] text-[15px] leading-relaxed text-ink/70">
+                  <p className="mt-4 max-w-[470px] text-[15px] leading-relaxed text-ink">
                     Set your niche and voice in two minutes. Stay visible on X without turning it into a second job.
                   </p>
                 </div>
@@ -655,7 +661,7 @@ export function LandingPage() {
                           type="button"
                           onClick={() => demoMutation.mutate()}
                           disabled={demoMutation.isPending}
-                          className="btn btn-lg border border-ink/25 bg-flame text-ink hover:bg-[#ff6b43]"
+                          className="btn btn-lg border border-ink/25 bg-transparent text-ink hover:bg-ink/10"
                         >
                           {demoMutation.isPending ? <Spinner /> : <Play className="h-4 w-4" aria-hidden="true" />}
                           Try the demo

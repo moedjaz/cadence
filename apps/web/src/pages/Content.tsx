@@ -318,15 +318,15 @@ export function ContentPage() {
               onClick={() => setView(tab.id)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition ${
                 selected
-                  ? "border-ink bg-ink text-paper"
+                  ? "border-primary bg-primary text-primary-fg"
                   : "border-line bg-paper text-ink/65 hover:border-ink/25 hover:text-ink"
               }`}
             >
-              {tab.id === "failed" && alert ? <AlertTriangle className="h-3.5 w-3.5 text-flame" aria-hidden="true" /> : null}
+              {tab.id === "failed" && alert ? <AlertTriangle className="h-3.5 w-3.5 text-flame-ink" aria-hidden="true" /> : null}
               {tab.label}
               {count !== undefined ? (
                 <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10.5px] font-semibold ${
-                  selected ? "bg-white/15 text-paper" : alert ? "bg-danger-soft text-danger" : "bg-cream text-muted"
+                  selected ? "bg-primary-fg/15 text-primary-fg" : alert ? "bg-danger-soft text-danger" : "bg-cream text-muted"
                 }`}>
                   {count}
                 </span>
