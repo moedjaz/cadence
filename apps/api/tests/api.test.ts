@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import {
   activityLog,
+  aiCredentials,
   openDb,
   settings as settingsTable,
   tweets,
@@ -54,6 +55,7 @@ function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     pglitePath: "memory://",
     tokenKey: KEY,
     ai: { provider: "demo", apiKey: "", model: "demo", baseUrl: "", isDemo: true },
+    aiUserBaseUrl: "",
     demoEnabled: true,
     embedWorker: false,
     workerIntervalMs: 10_000,
@@ -754,5 +756,161 @@ describe("internal endpoints and production guards", () => {
     const res = await req(app, "POST", "/api/internal/tick", { body: {} });
     expect(res.status).toBe(401);
     expect((await res.json()).code).toBe("CRON_NOT_CONFIGURED");
+  });
+});
+
+const QUOTA_POSTS = [
+  "Pricing decisions belong before the build, not after the invoice arrives.",
+  "Distribution channels quietly rewrite the roadmap when margins get thin.",
+  "Hiring slowly costs less than correcting a hurried org chart later.",
+  "Sleep deprivation masquerades as ambition across most early-stage teams.",
+  "Local models change the economics of small product experiments overnight.",
+];
+const GATE_MESSAGE = "You've used your 3 free generations. Connect your own AI API key to continue.";
+const REAL_AI = { provider: "openai" as const, apiKey: "sk-shared-server-key", model: "gpt-test", baseUrl: "https://api.openai.com/v1", isDemo: false };
+
+function stubProviderFetch() {
+  let index = 0;
+  const seen: Array<{ url: string; authorization: string }> = [];
+  const impl = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    const authorization = String((init?.headers as Record<string, string> | undefined)?.authorization ?? "");
+    seen.push({ url, authorization });
+    if (url.endsWith("/models")) {
+      return new Response(JSON.stringify({ data: [{ id: "gpt-test" }] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    const text = QUOTA_POSTS[index % QUOTA_POSTS.length];
+    index += 1;
+    return new Response(
+      JSON.stringify({ choices: [{ message: { content: JSON.stringify({ posts: [{ text, topic: "Strategy", angle: "Observation" }] }) } }] }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  });
+  globalThis.fetch = impl as unknown as typeof fetch;
+  return { impl, seen };
+}
+
+describe("free generations and bring-your-own AI key", () => {
+  it("allows three drafts per account, then requires the user's own key", async () => {
+    const { app } = await makeApp({ ai: REAL_AI });
+    const { seen } = stubProviderFetch();
+    const { cookie } = await signup(app, "quota@example.com", "Quota User");
+    await onboard(app, cookie);
+
+    for (let index = 0; index < 3; index += 1) {
+      const res = await req(app, "POST", "/api/tweets/generate", { cookie, body: {} });
+      expect(res.status).toBe(201);
+    }
+
+    const blocked = await req(app, "POST", "/api/tweets/generate", { cookie, body: {} });
+    expect(blocked.status).toBe(402);
+    const blockedBody = await blocked.json();
+    expect(blockedBody.code).toBe("FREE_GENERATIONS_EXHAUSTED");
+    expect(blockedBody.error).toBe(GATE_MESSAGE);
+
+    const status = await (await req(app, "GET", "/api/ai", { cookie })).json();
+    expect(status.ai.freeGenerations).toEqual({ limit: 3, used: 3, remaining: 0, enforced: true });
+    expect(status.ai.ownKey).toBeNull();
+    expect(status.ai.gateMessage).toBe(GATE_MESSAGE);
+    expect(status.ai.shared).toMatchObject({ available: true, isDemo: false, provider: "openai" });
+
+    const sharedCalls = seen.filter((entry) => entry.url.endsWith("/chat/completions"));
+    expect(sharedCalls).toHaveLength(3);
+    expect(sharedCalls.every((entry) => entry.authorization === "Bearer sk-shared-server-key")).toBe(true);
+
+    const dashboard = await (await req(app, "GET", "/api/dashboard", { cookie })).json();
+    expect(dashboard.ai.freeGenerations.remaining).toBe(0);
+    expect(JSON.stringify(dashboard)).not.toContain("sk-shared-server-key");
+  });
+
+  it("accepts a verified personal key, uses it for generation, and never returns it", async () => {
+    const { app, db } = await makeApp({ ai: REAL_AI });
+    const { seen } = stubProviderFetch();
+    const { cookie, body } = await signup(app, "ownkey@example.com", "Own Key");
+    await onboard(app, cookie);
+
+    const badKey = await req(app, "PUT", "/api/ai/key", { cookie, body: { provider: "openai", apiKey: "sk-too-short" } });
+    expect(badKey.status).toBe(400);
+
+    const ownKey = "sk-user-owned-key-9876";
+    const saved = await req(app, "PUT", "/api/ai/key", { cookie, body: { provider: "openai", apiKey: ownKey } });
+    expect(saved.status).toBe(200);
+    const savedBody = await saved.json();
+    expect(savedBody.ai.ownKey).toMatchObject({ provider: "openai", providerLabel: "OpenAI", model: "gpt-4.1-mini", masked: "••••••••9876" });
+    expect(JSON.stringify(savedBody)).not.toContain(ownKey);
+
+    const [row] = await db.select().from(aiCredentials).where(eq(aiCredentials.userId, body.user.id));
+    expect(row.apiKeyEnc).not.toContain(ownKey);
+    expect(row.provider).toBe("openai");
+
+    const me = await (await req(app, "GET", "/api/auth/me", { cookie })).json();
+    expect(JSON.stringify(me)).not.toContain(ownKey);
+
+    const before = seen.length;
+    for (let index = 0; index < 4; index += 1) {
+      const res = await req(app, "POST", "/api/tweets/generate", { cookie, body: {} });
+      expect(res.status).toBe(201);
+    }
+    const ownCalls = seen.slice(before).filter((entry) => entry.url.endsWith("/chat/completions"));
+    expect(ownCalls.length).toBeGreaterThanOrEqual(4);
+    expect(ownCalls.every((entry) => entry.authorization === `Bearer ${ownKey}`)).toBe(true);
+
+    const after = await (await req(app, "GET", "/api/ai", { cookie })).json();
+    expect(after.ai.freeGenerations.used).toBe(0);
+
+    const removed = await req(app, "DELETE", "/api/ai/key", { cookie });
+    expect(removed.status).toBe(200);
+    const removedBody = await removed.json();
+    expect(removedBody.ai.ownKey).toBeNull();
+    expect(removedBody.ai.freeGenerations.remaining).toBe(3);
+
+    const backToShared = await req(app, "POST", "/api/tweets/generate", { cookie, body: {} });
+    expect(backToShared.status).toBe(201);
+    expect(seen[seen.length - 1]?.authorization).toBe("Bearer sk-shared-server-key");
+    const finalStatus = await (await req(app, "GET", "/api/ai", { cookie })).json();
+    expect(finalStatus.ai.freeGenerations.remaining).toBe(2);
+  });
+
+  it("keeps the allowance per account, not per browser or IP", async () => {
+    const { app } = await makeApp({ ai: REAL_AI });
+    stubProviderFetch();
+    const first = await signup(app, "one@example.com", "One");
+    await onboard(app, first.cookie);
+    for (let index = 0; index < 3; index += 1) {
+      await req(app, "POST", "/api/tweets/generate", { cookie: first.cookie, body: {} });
+    }
+    expect((await req(app, "POST", "/api/tweets/generate", { cookie: first.cookie, body: {} })).status).toBe(402);
+
+    const second = await signup(app, "two@example.com", "Two");
+    await onboard(app, second.cookie);
+    expect((await req(app, "POST", "/api/tweets/generate", { cookie: second.cookie, body: {} })).status).toBe(201);
+  });
+
+  it("reports demo writers as unmetered and rejects unsupported providers", async () => {
+    const { app } = await makeApp();
+    const { cookie } = await signup(app, "demo-ai@example.com", "Demo AI");
+    await onboard(app, cookie);
+    const status = await (await req(app, "GET", "/api/ai", { cookie })).json();
+    expect(status.ai.freeGenerations).toMatchObject({ enforced: false, limit: 3, remaining: 3 });
+    expect(status.ai.shared).toMatchObject({ available: false, isDemo: true });
+    for (let index = 0; index < 4; index += 1) {
+      expect((await req(app, "POST", "/api/tweets/generate", { cookie, body: {} })).status).toBe(201);
+    }
+
+    const unsupported = await req(app, "PUT", "/api/ai/key", { cookie, body: { provider: "mystery", apiKey: "sk-some-long-key-value" } });
+    expect(unsupported.status).toBe(400);
+  });
+
+  it("refuses a key the provider rejects", async () => {
+    const { app } = await makeApp({ ai: REAL_AI });
+    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ error: { message: "bad key" } }), { status: 401 })) as unknown as typeof fetch;
+    const { cookie } = await signup(app, "badkey@example.com", "Bad Key");
+    await onboard(app, cookie);
+    const res = await req(app, "PUT", "/api/ai/key", { cookie, body: { provider: "openai", apiKey: "sk-rejected-key-000000" } });
+    expect(res.status).toBe(400);
+    const payload = await res.json();
+    expect(payload.code).toBe("AI_KEY_INVALID");
+    expect(payload.error).toMatch(/rejected this key/i);
+    expect(JSON.stringify(payload)).not.toContain("sk-rejected-key-000000");
   });
 });

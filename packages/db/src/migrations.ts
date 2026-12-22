@@ -37,4 +37,12 @@ export const migrations: Migration[] = [
     id: "0001_good_hitman",
     statements: ['ALTER TABLE "settings" ADD COLUMN "post_length" integer DEFAULT 200 NOT NULL;'],
   },
+  {
+    id: "0002_aspiring_forge",
+    statements: [
+      'CREATE TABLE "ai_credentials" (\n\t"user_id" text PRIMARY KEY NOT NULL,\n\t"provider" text NOT NULL,\n\t"model" text DEFAULT \'\' NOT NULL,\n\t"api_key_enc" text NOT NULL,\n\t"created_at" timestamp with time zone DEFAULT now() NOT NULL,\n\t"updated_at" timestamp with time zone DEFAULT now() NOT NULL\n);',
+      'ALTER TABLE "settings" ADD COLUMN "free_generations_used" integer DEFAULT 0 NOT NULL;',
+      'ALTER TABLE "ai_credentials" ADD CONSTRAINT "ai_credentials_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;',
+    ],
+  },
 ];

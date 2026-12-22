@@ -77,7 +77,9 @@ Defined in `packages/db/src/schema.ts`. Tables use text ids (UUIDs), `timestampt
 | `sessions` | Login sessions | unique `token_hash`, `expires_at`, index on `user_id` |
 | `settings` | One row per user: content profile + automation state | niche/audience/keywords/tone/style/personality/intensity/language/emoji/hashtags/instructions, `post_length` (target characters 11–264, default 200); `timezone`, `interval_minutes`, `publishing_mode`, `automation_status`, `next_run_at`, `last_run_at`, `onboarding_completed_at` |
 | `x_accounts` | Connected X identity + encrypted tokens | unique `user_id`, `x_user_id`, `username`, encrypted `access_token_enc`/`refresh_token_enc`, `token_expires_at`, `scopes`, `is_simulated`, `needs_reconnect` |
+| `ai_credentials` | Optional per-user AI key (bring-your-own-key) | `user_id` PK, `provider`, `model`, encrypted `api_key_enc`, timestamps. Never serialized to clients |
 | `x_oauth_states` | In-flight OAuth PKCE state | unique `state_hash`, `code_verifier`, `redirect_uri`, `expires_at` |
+| `settings` (cont.) | `free_generations_used` | Counts metered drafts against the 3-per-account allowance; enforced only when the server key is a real provider |
 | `tweets` | Drafts, queue, and published history | `content`, `topic`, `angle`, `status`, `queue_reason`, `scheduled_for`, `published_at`, `x_tweet_id`, `x_url`, `error_code`, `error_message`, `attempt_count`, `content_hash`, `edited_by_user`, `source`, `is_sample`, `meta`; unique `(user_id, content_hash)`; indexes on `(user_id,status)`, `(user_id,created_at)`, `(status,scheduled_for)` |
 | `activity_log` | User-visible audit/feed | `type`, `message`, `meta`, indexed by `(user_id, created_at)` |
 | `system_state` | Worker heartbeat + cleanup marker | key/value JSONB |
@@ -126,7 +128,10 @@ Statuses: `pending`, `queued`, `publishing`, `published`, `rejected`, `failed`, 
 
 ## 5. Generation pipeline
 
-`generateTweetForUser()` in `packages/core/src/automation.ts`:
+`generateTweetForUser()` in `packages/core/src/automation.ts` is the single choke point for AI drafts (API and worker both call it):
+
+0. **Resolve the AI service** — if the user has a row in `ai_credentials`, decrypt it and build a dedicated `AiService` from their provider/model/key. Otherwise fall back to the server-wide service.
+0b. **Charge the free allowance** — when the shared key is a real provider (`!ai.isDemo`), atomically claim one of 3 generations with `UPDATE settings SET free_generations_used = free_generations_used + 1 WHERE user_id = ? AND free_generations_used < 3`. A zero-row update means the allowance is gone → `FREE_GENERATIONS_EXHAUSTED` (HTTP 402). If generation then throws, the credit is released so provider outages never consume it.
 
 1. Load settings; reject if missing, custom niche empty, or (in auto mode) X is not connected / needs reconnect.
 2. Build a generation profile from settings (including `postLength`) and a list of recent non-rejected/cancelled posts (last 20 of the 60 most recent rows).
@@ -220,6 +225,7 @@ sequenceDiagram
 | Rate limits | In-memory sliding/fixed-window limiter keyed by IP and/or email; login failure limiter; generation limiter; returns `Retry-After` |
 | Token storage | X access/refresh tokens encrypted with AES-256-GCM (`v1.<iv>.<tag>.<ciphertext>` base64url), key from `TOKEN_ENCRYPTION_KEY`; never serialized to clients (serializer whitelists fields) |
 | OAuth | PKCE S256, state stored hashed, single-use, 10-minute TTL, state bound to the authenticated user; redirect URI fixed at connect time and replayed at token exchange |
+| AI quota & user keys | Free generations are claimed with a conditional UPDATE per account; user AI keys are provider-verified before saving, AES-256-GCM encrypted, masked to the last four characters in every response, and never included in settings, dashboard, or `/api/ai` payloads |
 | Input validation | Zod schemas on every mutating endpoint; content validated for weighted length and emptiness; body limit 64 KB |
 | Headers | CSP (self scripts/styles, local fonts, X avatar hosts, no framing), `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, permissions policy, COOP |
 | Secrets | Environment-only; `.env` is gitignored; production refuses to boot without a valid `TOKEN_ENCRYPTION_KEY`; production cron refuses to run without `CRON_SECRET` |

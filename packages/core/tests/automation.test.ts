@@ -48,6 +48,7 @@ function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     pglitePath: "memory://",
     tokenKey: KEY,
     ai: { provider: "demo", apiKey: "", model: "demo", baseUrl: "", isDemo: true },
+    aiUserBaseUrl: "",
     x,
     demoEnabled: true,
     embedWorker: false,

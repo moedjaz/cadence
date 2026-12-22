@@ -14,6 +14,7 @@
 
 - **Accounts & onboarding** — email/password signup with scrypt hashing, 30-day HttpOnly sessions, CSRF protection, rate limiting, and a four-step onboarding flow with live voice preview.
 - **Niche-aware AI writing** — niche, audience, keywords, tone, style, personality, intensity, language, emoji/hashtag level, custom instructions, and a post-length slider (11–264 characters, aiming for a range around your target rather than an exact count) shape every draft. Supports OpenAI, OpenRouter, Anthropic, Gemini, any OpenAI-compatible endpoint, and a built-in demo writer.
+- **3 free generations, then bring your own key** — each account gets 3 AI drafts on the server's key, counted per account in the database and enforced in both the API and the scheduler. After that generation returns `402 FREE_GENERATIONS_EXHAUSTED` ("You've used your 3 free generations. Connect your own AI API key to continue."), autopilot pauses instead of retrying, and the account connects its own Gemini / OpenAI / OpenRouter / Anthropic key in Settings. Personal keys are verified with the provider, encrypted with AES-256-GCM, used only for that account's generations, and never returned to the browser.
 - **Two publishing modes** — *Manual approval* stages AI drafts for approve/edit/reject before publishing; *Full autopilot* writes, queues, and publishes automatically on schedule.
 - **Reliable scheduler** — a background worker (embedded or standalone) ticks every 10 seconds, claims due work atomically, generates fresh posts, publishes them, refreshes X tokens, and backs off cleanly on errors.
 - **Publishing safety** — weighted 280-character validation, exact + near-duplicate detection, no blind republishing of uncertain requests, retry with backoff, auto-pause on revoked X auth, and queue cancellation on disconnect.
@@ -180,7 +181,9 @@ Set `AI_PROVIDER` and `AI_API_KEY` (and optionally `AI_MODEL`, `AI_BASE_URL`). I
 | Google Gemini | `gemini` | `gemini-2.5-flash` | `https://generativelanguage.googleapis.com` |
 | Custom OpenAI-compatible | `custom` | `AI_MODEL` (required) | `AI_BASE_URL` (required) |
 
-Drafts are requested as a JSON array, parsed defensively, validated against the weighted 280-character limit, and de-duplicated against recent posts. If a batch contains only duplicates, Cadence retries generation once with a wider angle before surfacing a clear error.
+Drafts are requested as a JSON array, parsed defensively, validated against the weighted 280-character limit, and de-duplicated against recent posts.
+
+**Free generations and user keys.** Every account gets **3 generations** on the server key (`AI_API_KEY`). The counter lives in `settings.free_generations_used`, is claimed atomically so parallel requests can't exceed the allowance, and is refunded when a provider call fails so a user never loses a credit to an outage. Once the allowance is gone and no personal key is connected, the API returns `402 FREE_GENERATIONS_EXHAUSTED` and autopilot pauses with an activity note. Users then add their own key in **Settings → AI access**, which is verified against the provider before saving, encrypted at rest, and used only for their own generations. Connecting a key does not reset the free counter, so removing a key cannot grant a fresh allowance. If a batch contains only duplicates, Cadence retries generation once with a wider angle before surfacing a clear error.
 
 ---
 
@@ -237,7 +240,8 @@ Copy `.env.example` to `.env` and adjust. Key variables:
 | `HOST` / `PORT` | Bind address (default `127.0.0.1:8787`; use `0.0.0.0` in containers) |
 | `DATABASE_URL` | Postgres connection string. Empty → local PGlite file (`PGLITE_PATH`, default `./data/pglite`) |
 | `TOKEN_ENCRYPTION_KEY` | 32-byte key (64 hex or base64). Required and format-validated in production; leaving it blank in local development derives a dev-only key |
-| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | AI writer configuration |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | Server AI writer configuration. This key funds the 3 free generations per account |
+| `AI_USER_BASE_URL` | Optional base URL for verifying/calling user-supplied keys (self-hosted OpenAI-compatible gateways only) |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REDIRECT_URI`, `X_API_BASE_URL` | X OAuth app configuration |
 | `EMBED_WORKER`, `WORKER_INTERVAL_MS` | Run the scheduler in-process or separately (`npm run worker`); tick interval in ms (min 2000) |
 | `CRON_SECRET` | Protects `GET/POST /api/internal/tick` for external cron. In production the endpoint refuses requests when no secret is set |

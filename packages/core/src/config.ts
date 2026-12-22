@@ -32,6 +32,7 @@ export interface AppConfig {
   pglitePath: string;
   tokenKey: string;
   ai: AiConfig;
+  aiUserBaseUrl: string;
   x: XConfig;
   demoEnabled: boolean;
   embedWorker: boolean;
@@ -40,6 +41,20 @@ export interface AppConfig {
 }
 
 const stripSlash = (value: string) => value.replace(/\/+$/, "");
+
+export const AI_DEFAULT_MODELS: Record<Exclude<AiProviderName, "demo" | "custom">, string> = {
+  openai: "gpt-4.1-mini",
+  openrouter: "openai/gpt-4.1-mini",
+  anthropic: "claude-sonnet-4-5",
+  gemini: "gemini-2.5-flash",
+};
+
+export const AI_DEFAULT_BASE_URLS: Record<Exclude<AiProviderName, "demo" | "custom">, string> = {
+  openai: "https://api.openai.com/v1",
+  openrouter: "https://openrouter.ai/api/v1",
+  anthropic: "https://api.anthropic.com",
+  gemini: "https://generativelanguage.googleapis.com",
+};
 
 export function loadEnvFiles(): void {
   if (typeof process.loadEnvFile !== "function") return;
@@ -70,20 +85,8 @@ function resolveAi(env: NodeJS.ProcessEnv, isProd: boolean): AiConfig {
   if (provider !== "demo" && !apiKey) {
     throw new Error(`AI_PROVIDER=${provider} requires AI_API_KEY to be set.`);
   }
-  const defaultModels: Record<Exclude<AiProviderName, "demo">, string> = {
-    openai: "gpt-4.1-mini",
-    openrouter: "openai/gpt-4.1-mini",
-    anthropic: "claude-sonnet-4-5",
-    gemini: "gemini-2.5-flash",
-    custom: "",
-  };
-  const defaultBases: Record<Exclude<AiProviderName, "demo">, string> = {
-    openai: "https://api.openai.com/v1",
-    openrouter: "https://openrouter.ai/api/v1",
-    anthropic: "https://api.anthropic.com",
-    gemini: "https://generativelanguage.googleapis.com",
-    custom: "",
-  };
+  const defaultModels: Record<Exclude<AiProviderName, "demo">, string> = { ...AI_DEFAULT_MODELS, custom: "" };
+  const defaultBases: Record<Exclude<AiProviderName, "demo">, string> = { ...AI_DEFAULT_BASE_URLS, custom: "" };
   const model = (env.AI_MODEL ?? "").trim() || (provider === "demo" ? "demo" : defaultModels[provider]);
   const baseUrl = stripSlash((env.AI_BASE_URL ?? "").trim() || (provider === "demo" ? "" : defaultBases[provider]));
   if (provider === "custom" && !baseUrl) {
@@ -147,6 +150,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pglitePath: (env.PGLITE_PATH ?? "").trim() || (isProd ? "./data/pglite" : "./data/pglite"),
     tokenKey,
     ai: resolveAi(env, isProd),
+    aiUserBaseUrl: stripSlash((env.AI_USER_BASE_URL ?? "").trim()),
     x,
     demoEnabled,
     embedWorker,

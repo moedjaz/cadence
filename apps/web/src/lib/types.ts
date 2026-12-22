@@ -116,11 +116,19 @@ export interface ChartDay {
   published: number;
 }
 
+export interface AiStatus {
+  shared: { available: boolean; isDemo: boolean; provider: string };
+  freeGenerations: { limit: number; used: number; remaining: number; enforced: boolean };
+  ownKey: { provider: string; providerLabel: string; model: string; masked: string; updatedAt: string } | null;
+  gateMessage: string | null;
+}
+
 export interface DashboardData {
   user: User;
   settings: Settings;
   xAccount: XAccount | null;
   config: PublicConfig;
+  ai: AiStatus;
   onboardingCompleted: boolean;
   counts: Counts;
   stats: {

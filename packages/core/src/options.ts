@@ -91,6 +91,7 @@ export const MIN_POST_LENGTH = 11;
 export const MAX_POST_LENGTH = 264;
 export const DEFAULT_POST_LENGTH = 200;
 export const MAX_PENDING_QUEUE = 8;
+export const FREE_GENERATION_LIMIT = 3;
 export const MAX_KEYWORDS = 8;
 export const MAX_KEYWORD_LENGTH = 40;
 

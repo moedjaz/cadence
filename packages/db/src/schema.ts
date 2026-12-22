@@ -51,6 +51,7 @@ export const settings = pgTable("settings", {
   hashtagLevel: text("hashtag_level").notNull().default("none"),
   customInstructions: text("custom_instructions").notNull().default(""),
   postLength: integer("post_length").notNull().default(200),
+  freeGenerationsUsed: integer("free_generations_used").notNull().default(0),
   timezone: text("timezone").notNull().default("UTC"),
   intervalMinutes: integer("interval_minutes").notNull().default(210),
   publishingMode: text("publishing_mode").notNull().default("manual"),
@@ -85,6 +86,17 @@ export const xAccounts = pgTable(
   },
   (table) => [index("x_accounts_user_id_idx").on(table.userId)],
 );
+
+export const aiCredentials = pgTable("ai_credentials", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  model: text("model").notNull().default(""),
+  apiKeyEnc: text("api_key_enc").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const xOauthStates = pgTable(
   "x_oauth_states",
@@ -162,6 +174,7 @@ export const schema = {
   users,
   sessions,
   settings,
+  aiCredentials,
   xAccounts,
   xOauthStates,
   tweets,
@@ -171,6 +184,7 @@ export const schema = {
 
 export type UserRow = typeof users.$inferSelect;
 export type SettingsRow = typeof settings.$inferSelect;
+export type AiCredentialRow = typeof aiCredentials.$inferSelect;
 export type XAccountRow = typeof xAccounts.$inferSelect;
 export type TweetRow = typeof tweets.$inferSelect;
 export type ActivityRow = typeof activityLog.$inferSelect;

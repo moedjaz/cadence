@@ -92,6 +92,12 @@ export const tweetContentSchema = z.object({
   content: z.string().min(1, "Write something first.").max(4000),
 });
 
+export const aiKeySchema = z.object({
+  provider: z.enum(["openai", "gemini", "openrouter", "anthropic"]),
+  apiKey: z.string().trim().min(20, "That key looks too short. Paste the full key.").max(400, "That key is too long."),
+  model: z.string().trim().max(80).optional(),
+});
+
 export const retrySchema = z.object({
   confirmUncertain: z.boolean().optional(),
 });

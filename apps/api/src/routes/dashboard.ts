@@ -4,6 +4,7 @@ import { activityLog, tweets, xAccounts } from "@cadence/db";
 import { getOrCreateSettings, getWorkerStatus, publicConfig } from "@cadence/core";
 import { authOf, requireAuth, type AppEnv } from "../context";
 import { publicUser, serializeSettings } from "../services/auth";
+import { buildAiStatus } from "../services/ai-status";
 import { getTweetCounts, publicXAccount, serializeTweet } from "../services/serializers";
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -23,6 +24,7 @@ export function dashboardRoutes() {
     const account = accountRows[0] ?? null;
     const counts = await getTweetCounts(db, auth.user.id);
     const worker = await getWorkerStatus(db, config.workerIntervalMs, now);
+    const ai = await buildAiStatus(db, auth.user.id, config, settings);
 
     const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const chartStart = new Date(todayUtc.getTime() - 13 * DAY_MS);
@@ -86,6 +88,7 @@ export function dashboardRoutes() {
       settings: serializeSettings(settings),
       xAccount: publicXAccount(account),
       config: publicConfig(config),
+      ai,
       onboardingCompleted: Boolean(settings.onboardingCompletedAt),
       counts,
       stats: {

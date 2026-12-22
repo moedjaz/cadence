@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -96,6 +96,7 @@ function OverviewSkeleton() {
 
 export function OverviewPage() {
   const { user, refresh } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<{ id: string; action: TweetAction } | null>(null);
 
@@ -124,7 +125,13 @@ export function OverviewPage() {
       if (tweet.status === "queued") toast.success("Draft generated and queued to publish");
       else toast.success("A fresh draft is ready for your review");
     },
-    onError: (error) => toast.error(errorMessage(error)),
+    onError: (error) => {
+      if (error instanceof ApiError && (error.code === "FREE_GENERATIONS_EXHAUSTED" || error.code === "AI_KEY_UNREADABLE")) {
+        toast.error(error.message, { duration: 9000, action: { label: "Add your key", onClick: () => navigate("/app/settings") } });
+        return;
+      }
+      toast.error(errorMessage(error));
+    },
   });
 
   const statusMutation = useMutation({

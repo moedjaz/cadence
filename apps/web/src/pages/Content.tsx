@@ -141,7 +141,13 @@ export function ContentPage() {
       toast.success(tweet.status === "queued" ? "Draft generated and queued to publish" : "A fresh draft is ready for your review");
       setView(tweet.status === "queued" ? "queue" : "pending");
     },
-    onError: (error) => toast.error(errorMessage(error)),
+    onError: (error) => {
+      if (error instanceof ApiError && (error.code === "FREE_GENERATIONS_EXHAUSTED" || error.code === "AI_KEY_UNREADABLE")) {
+        toast.error(error.message, { duration: 9000, action: { label: "Add your key", onClick: () => navigate("/app/settings") } });
+        return;
+      }
+      toast.error(errorMessage(error));
+    },
   });
 
   const approveMutation = useMutation({

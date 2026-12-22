@@ -278,6 +278,7 @@ export function createAiService(config: AiConfig): AiService {
   };
 }
 
+export * from "./credentials";
 export { parseAiPosts, buildSystemPrompt, buildUserPrompt } from "./prompts";
 export { getDemoBank, pickDemoCandidates, DEMO_SEED_POSTS } from "./demo";
 export type { GeneratedPost } from "./demo";

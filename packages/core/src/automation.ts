@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 import {
   activityLog,
+  aiCredentials,
   settings as settingsTable,
   systemState,
   tweets,
@@ -24,10 +25,16 @@ import {
   type TweetRow,
   type XAccountRow,
 } from "@cadence/db";
-import { AIError, type AiService, type GenerationProfile } from "./ai";
-import type { AppConfig } from "./config";
+import {
+  AIError,
+  createAiService,
+  userAiConfigFromRow,
+  type AiService,
+  type GenerationProfile,
+} from "./ai";
+import type { AiConfig, AppConfig } from "./config";
 import { decryptSecret, encryptSecret, randomToken } from "./crypto";
-import { MAX_PENDING_QUEUE } from "./options";
+import { FREE_GENERATION_LIMIT, MAX_PENDING_QUEUE } from "./options";
 import { checkDuplicate, hashTweetContent, validateTweetContent } from "./text";
 import {
   buildXPostUrl,
@@ -160,7 +167,70 @@ export async function getRecentTweetRows(db: Db, userId: string, limit = 60) {
     .limit(limit);
 }
 
-export async function generateTweetForUser(
+export interface GenerationParams {
+  ai: AiService;
+  trigger: "schedule" | "manual" | "demo_seed";
+  now?: Date;
+  fetchImpl?: typeof fetch;
+  config?: AppConfig;
+}
+
+export async function claimFreeGeneration(db: Db, userId: string): Promise<boolean> {
+  const rows = await db
+    .update(settingsTable)
+    .set({ freeGenerationsUsed: sql`${settingsTable.freeGenerationsUsed} + 1` })
+    .where(and(eq(settingsTable.userId, userId), lt(settingsTable.freeGenerationsUsed, FREE_GENERATION_LIMIT)))
+    .returning({ used: settingsTable.freeGenerationsUsed });
+  return rows.length > 0;
+}
+
+export async function releaseFreeGeneration(db: Db, userId: string): Promise<void> {
+  await db
+    .update(settingsTable)
+    .set({ freeGenerationsUsed: sql`greatest(${settingsTable.freeGenerationsUsed} - 1, 0)` })
+    .where(eq(settingsTable.userId, userId));
+}
+
+export function freeGenerationsExhaustedMessage(): string {
+  return `You've used your ${FREE_GENERATION_LIMIT} free generations. Connect your own AI API key to continue.`;
+}
+
+export async function generateTweetForUser(db: Db, userId: string, params: GenerationParams): Promise<TweetRow> {
+  let ai = params.ai;
+  let ownKey = false;
+
+  if (params.config) {
+    const rows = await db.select().from(aiCredentials).where(eq(aiCredentials.userId, userId)).limit(1);
+    const row = rows[0];
+    if (row) {
+      let ownConfig: AiConfig;
+      try {
+        ownConfig = userAiConfigFromRow(row, params.config.tokenKey, params.config.aiUserBaseUrl);
+      } catch {
+        throw new GenerationError(
+          "We couldn't read your saved AI key. Re-enter it in Settings to keep generating.",
+          "AI_KEY_UNREADABLE",
+        );
+      }
+      ai = createAiService(ownConfig);
+      ownKey = true;
+    }
+  }
+
+  const chargingSharedKey = !ownKey && Boolean(params.config) && !ai.isDemo;
+  if (chargingSharedKey && !(await claimFreeGeneration(db, userId))) {
+    throw new GenerationError(freeGenerationsExhaustedMessage(), "FREE_GENERATIONS_EXHAUSTED");
+  }
+
+  try {
+    return await generateTweetWithAi(db, userId, { ...params, ai });
+  } catch (error) {
+    if (chargingSharedKey) await releaseFreeGeneration(db, userId).catch(() => undefined);
+    throw error;
+  }
+}
+
+async function generateTweetWithAi(
   db: Db,
   userId: string,
   params: { ai: AiService; trigger: "schedule" | "manual" | "demo_seed"; now?: Date; fetchImpl?: typeof fetch },
@@ -303,7 +373,7 @@ async function markTweetFailed(
   );
 }
 
-async function pauseAutomationForX(
+async function pauseAutomation(
   db: Db,
   userId: string,
   message: string,
@@ -428,7 +498,7 @@ async function publishClaimedTweet(
     );
     summary.failed += 1;
     if (tweet.queueReason === "auto_schedule" && autoModeActive) {
-      await pauseAutomationForX(
+      await pauseAutomation(
         db,
         tweet.userId,
         "Autopilot paused because your X account isn't connected.",
@@ -477,7 +547,7 @@ async function publishClaimedTweet(
     );
     summary.failed += 1;
     if (autoModeActive) {
-      await pauseAutomationForX(
+      await pauseAutomation(
         db,
         tweet.userId,
         "Autopilot paused because your X account needs to be reconnected.",
@@ -498,7 +568,7 @@ async function publishClaimedTweet(
     );
     summary.failed += 1;
     if (autoModeActive) {
-      await pauseAutomationForX(
+      await pauseAutomation(
         db,
         tweet.userId,
         "Autopilot paused because X API credentials aren't configured.",
@@ -589,7 +659,7 @@ async function publishClaimedTweet(
         );
         summary.failed += 1;
         if (autoModeActive) {
-          await pauseAutomationForX(
+          await pauseAutomation(
             db,
             tweet.userId,
             "Autopilot paused because your X account needs to be reconnected.",
@@ -733,10 +803,10 @@ export async function recoverStalePublishing(db: Db, now: Date): Promise<number>
 
 export async function processDueSchedules(
   db: Db,
-  params: { ai: AiService; now: Date; fetchImpl?: typeof fetch },
+  params: { ai: AiService; now: Date; fetchImpl?: typeof fetch; config: AppConfig },
   summary: TickSummary,
 ): Promise<void> {
-  const { ai, now, fetchImpl } = params;
+  const { ai, now, fetchImpl, config } = params;
   const due = await db
     .select({ settings: settingsTable })
     .from(settingsTable)
@@ -779,7 +849,7 @@ export async function processDueSchedules(
       const accounts = await db.select().from(xAccounts).where(eq(xAccounts.userId, current.userId)).limit(1);
       const account = accounts[0];
       if (!account || (account.needsReconnect && !account.isSimulated)) {
-        await pauseAutomationForX(
+        await pauseAutomation(
           db,
           current.userId,
           !account
@@ -812,7 +882,7 @@ export async function processDueSchedules(
     }
 
     try {
-      await generateTweetForUser(db, current.userId, { ai, trigger: "schedule", now, fetchImpl });
+      await generateTweetForUser(db, current.userId, { ai, trigger: "schedule", now, fetchImpl, config });
       summary.generated += 1;
     } catch (error) {
       const friendly =
@@ -829,8 +899,11 @@ export async function processDueSchedules(
         { code, detail: error instanceof Error ? error.message.slice(0, 200) : undefined },
         now,
       );
-      if (error instanceof GenerationError && (error.code === "X_NOT_CONNECTED" || error.code === "X_RECONNECT_REQUIRED")) {
-        await pauseAutomationForX(db, current.userId, friendly, error.code.toLowerCase(), now);
+      if (
+        error instanceof GenerationError &&
+        ["X_NOT_CONNECTED", "X_RECONNECT_REQUIRED", "FREE_GENERATIONS_EXHAUSTED", "AI_KEY_UNREADABLE"].includes(error.code)
+      ) {
+        await pauseAutomation(db, current.userId, friendly, error.code.toLowerCase(), now);
       }
       summary.skipped += 1;
     }
@@ -875,7 +948,7 @@ export async function runTick(db: Db, ctx: TickContext): Promise<TickSummary> {
   }
 
   try {
-    await processDueSchedules(db, { ai: ctx.ai, now, fetchImpl: ctx.fetchImpl }, summary);
+    await processDueSchedules(db, { ai: ctx.ai, now, fetchImpl: ctx.fetchImpl, config: ctx.config }, summary);
   } catch (error) {
     console.error("[cadence] Due schedule processing failed:", error);
   }

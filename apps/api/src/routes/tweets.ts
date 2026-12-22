@@ -56,15 +56,17 @@ async function loadOwnedTweet(db: Db, userId: string, id: string): Promise<Tweet
 function generationErrorResponse(c: AppContext, error: unknown) {
   if (error instanceof AIError || error instanceof GenerationError) {
     const status =
-      error.code === "X_NOT_CONNECTED" || error.code === "X_RECONNECT_REQUIRED"
-        ? 409
-        : error.code === "SETTINGS_MISSING" || error.code === "NICHE_REQUIRED"
-          ? 400
-          : 502;
+      error.code === "FREE_GENERATIONS_EXHAUSTED"
+        ? 402
+        : error.code === "X_NOT_CONNECTED" || error.code === "X_RECONNECT_REQUIRED" || error.code === "AI_KEY_UNREADABLE"
+          ? 409
+          : error.code === "SETTINGS_MISSING" || error.code === "NICHE_REQUIRED"
+            ? 400
+            : 502;
     if (error instanceof AIError) {
       console.warn(`[cadence] AI generation failed (${error.code}): ${error.detail ?? error.message}`);
     }
-    return c.json({ error: error.message, code: error.code }, status as 400 | 409 | 502);
+    return c.json({ error: error.message, code: error.code }, status as 400 | 402 | 409 | 502);
   }
   console.error("[cadence] Unexpected generation error:", error);
   return c.json({ error: "Couldn't generate a post right now. Please try again.", code: "GENERATION_FAILED" }, 500);
@@ -125,7 +127,7 @@ export function tweetRoutes(limiter: RateLimiter) {
   });
 
   router.post("/generate", requireAuth, async (c) => {
-    const { db, ai, now } = { db: c.get("db"), ai: c.get("ai"), now: c.get("now") };
+    const { db, ai, now, config } = { db: c.get("db"), ai: c.get("ai"), now: c.get("now"), config: c.get("config") };
     const auth = authOf(c);
     const ip = clientIp(c);
     const limit = limiter.check(`generate:${auth.user.id}`, 15, 10 * 60_000);
@@ -139,7 +141,7 @@ export function tweetRoutes(limiter: RateLimiter) {
       return c.json({ error: "Finish setting up your content profile first.", code: "ONBOARDING_REQUIRED" }, 409);
     }
     try {
-      const tweet = await generateTweetForUser(db, auth.user.id, { ai, trigger: "manual", now });
+      const tweet = await generateTweetForUser(db, auth.user.id, { ai, trigger: "manual", now, config });
       return c.json({ tweet: serializeTweet(tweet) }, 201);
     } catch (error) {
       return generationErrorResponse(c, error);

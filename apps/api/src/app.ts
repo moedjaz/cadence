@@ -10,6 +10,7 @@ import { getSessionToken, resolveAuth } from "./services/auth";
 import { clientIp } from "./services/http";
 import { RateLimiter } from "./services/rate-limit";
 import type { AppEnv } from "./context";
+import { aiRoutes } from "./routes/ai";
 import { authRoutes } from "./routes/auth";
 import { dashboardRoutes } from "./routes/dashboard";
 import { onboardingRoutes, settingsRoutes } from "./routes/settings";
@@ -109,6 +110,7 @@ export function createApp(deps: AppDeps) {
   app.route("/api", configRoutes());
   app.route("/api/auth", authRoutes(limiter));
   app.route("/api/settings", settingsRoutes());
+  app.route("/api/ai", aiRoutes(limiter));
   app.route("/api/onboarding", onboardingRoutes());
   app.route("/api/tweets", tweetRoutes(limiter));
   app.route("/api/x", xRoutes());

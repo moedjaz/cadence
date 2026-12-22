@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Save,
   ShieldCheck,
+  KeyRound,
   Unplug,
   UserRound,
   X as XIcon,
@@ -37,7 +38,7 @@ import {
 import { api, errorMessage } from "../lib/api";
 import { formatDateTime, formatLongDate } from "../lib/format";
 import { buildVoicePreview } from "../lib/voicePreview";
-import type { DashboardData, MeResponse, Settings, User, XAccount } from "../lib/types";
+import type { AiStatus, DashboardData, MeResponse, Settings, User, XAccount } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import {
   Avatar,
@@ -82,6 +83,20 @@ const FALLBACK_PROFILE: ProfileDraft = {
   postLength: DEFAULT_POST_LENGTH,
 };
 
+const AI_PROVIDER_OPTIONS = [
+  { id: "gemini", label: "Google Gemini", hint: "gemini-2.5-flash" },
+  { id: "openai", label: "OpenAI", hint: "gpt-4.1-mini" },
+  { id: "openrouter", label: "OpenRouter", hint: "openai/gpt-4.1-mini" },
+  { id: "anthropic", label: "Anthropic", hint: "claude-sonnet-4-5" },
+] as const;
+
+const AI_KEY_PLACEHOLDERS: Record<string, string> = {
+  gemini: "AIza…",
+  openai: "sk-…",
+  openrouter: "sk-or-v1-…",
+  anthropic: "sk-ant-…",
+};
+
 function profileFrom(settings: Settings | null): ProfileDraft {
   if (!settings) return FALLBACK_PROFILE;
   return {
@@ -113,6 +128,7 @@ export function SettingsPage() {
     staleTime: 15_000,
   });
   const xAccount = dashboardQuery.data?.xAccount ?? authAccount;
+  const ai = dashboardQuery.data?.ai ?? null;
 
   const [draft, setDraft] = useState<ProfileDraft>(() => profileFrom(settings));
   const [baseline, setBaseline] = useState<ProfileDraft>(() => profileFrom(settings));
@@ -223,6 +239,45 @@ export function SettingsPage() {
     onError: (error) => {
       toast.error(errorMessage(error));
     },
+  });
+
+  const [aiProvider, setAiProvider] = useState<"openai" | "gemini" | "openrouter" | "anthropic">("gemini");
+  const [aiKey, setAiKey] = useState("");
+  const [aiModel, setAiModel] = useState("");
+  const [aiFormOpen, setAiFormOpen] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  const syncAi = (next: AiStatus) => {
+    queryClient.setQueryData<DashboardData | undefined>(["dashboard"], (old) => (old ? { ...old, ai: next } : old));
+  };
+
+  const aiKeyMutation = useMutation({
+    mutationFn: () =>
+      api<{ ok: boolean; ai: AiStatus }>("/ai/key", {
+        method: "PUT",
+        body: { provider: aiProvider, apiKey: aiKey.trim(), model: aiModel.trim() || undefined },
+      }),
+    onSuccess: ({ ai: next }) => {
+      syncAi(next);
+      setAiKey("");
+      setAiModel("");
+      setAiError(null);
+      setAiFormOpen(false);
+      toast.success("Your AI key is connected — generation now runs on your account");
+    },
+    onError: (error) => {
+      setAiError(errorMessage(error));
+    },
+  });
+
+  const aiRemoveMutation = useMutation({
+    mutationFn: () => api<{ ok: boolean; ai: AiStatus }>("/ai/key", { method: "DELETE" }),
+    onSuccess: ({ ai: next }) => {
+      syncAi(next);
+      setAiFormOpen(false);
+      toast.success("AI key removed");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const handleSave = () => {
@@ -536,6 +591,155 @@ export function SettingsPage() {
         </div>
 
         <aside className="space-y-5">
+          <section className="card p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">AI access</p>
+                <h2 className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-ink">Generation credits</h2>
+              </div>
+              <Pill
+                tone={ai?.ownKey ? "success" : ai?.freeGenerations.enforced && ai.freeGenerations.remaining === 0 ? "warning" : "neutral"}
+                dot
+              >
+                {ai?.ownKey ? "Your key" : !ai || !ai.freeGenerations.enforced ? "Demo writer" : `${ai.freeGenerations.remaining} left`}
+              </Pill>
+            </div>
+
+            {ai?.ownKey ? (
+              <div className="mt-4">
+                <dl className="space-y-2 text-[12.5px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted">Provider</dt>
+                    <dd className="font-medium text-ink">{ai.ownKey.providerLabel}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted">Key</dt>
+                    <dd className="font-mono text-[12px] text-ink">{ai.ownKey.masked}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted">Model</dt>
+                    <dd className="truncate font-medium text-ink">{ai.ownKey.model}</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 flex items-start gap-2 text-[11.5px] leading-relaxed text-muted">
+                  <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Your generations use your own provider account. Encrypted at rest — never shown in full or logged.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAiFormOpen((open) => !open)}>
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> {aiFormOpen ? "Cancel" : "Replace key"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger-ghost btn-sm"
+                    onClick={() => aiRemoveMutation.mutate()}
+                    disabled={aiRemoveMutation.isPending}
+                  >
+                    {aiRemoveMutation.isPending ? <Spinner /> : <Unplug className="h-3.5 w-3.5" aria-hidden="true" />}
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4">
+                {ai && !ai.freeGenerations.enforced ? (
+                  <InfoNote>
+                    <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>This server runs the built-in demo writer, so generation is free and unlimited. Add your own key to generate with a real model.</span>
+                  </InfoNote>
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between text-[11.5px] font-medium text-muted">
+                      <span>Free generations</span>
+                      <span>
+                        {ai ? `${ai.freeGenerations.used} of ${ai.freeGenerations.limit} used` : "—"}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex gap-1.5" aria-hidden="true">
+                      {Array.from({ length: ai?.freeGenerations.limit ?? 3 }).map((_, index) => (
+                        <span
+                          key={index}
+                          className={`h-1.5 flex-1 rounded-full ${index < (ai?.freeGenerations.used ?? 0) ? "bg-ink/70" : "bg-line-strong"}`}
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
+                      {ai && ai.freeGenerations.remaining > 0
+                        ? `${ai.freeGenerations.remaining} of ${ai.freeGenerations.limit} free generations left on Cadence's key. After that, use your own.`
+                        : ai?.gateMessage ?? "Connect your own AI API key to keep generating."}
+                    </p>
+                  </div>
+                )}
+
+                {aiFormOpen || (ai?.freeGenerations.enforced && ai.freeGenerations.remaining === 0) ? null : (
+                  <button type="button" className="btn btn-secondary btn-sm mt-4" onClick={() => setAiFormOpen(true)}>
+                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> Connect your own key
+                  </button>
+                )}
+
+                {aiFormOpen || (ai?.freeGenerations.enforced && ai.freeGenerations.remaining === 0) ? (
+                  <form
+                    className="mt-4 space-y-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      setAiError(null);
+                      aiKeyMutation.mutate();
+                    }}
+                  >
+                    {aiError ? <ErrorNote>{aiError}</ErrorNote> : null}
+                    <div>
+                      <label htmlFor="aiProvider" className="label">Provider</label>
+                      <select
+                        id="aiProvider"
+                        className="input appearance-none"
+                        value={aiProvider}
+                        onChange={(event) => setAiProvider(event.target.value as typeof aiProvider)}
+                      >
+                        {AI_PROVIDER_OPTIONS.map((option) => (
+                          <option key={option.id} value={option.id}>{option.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="aiKey" className="label">API key</label>
+                      <input
+                        id="aiKey"
+                        type="password"
+                        autoComplete="off"
+                        spellCheck={false}
+                        className="input font-mono text-[12.5px]"
+                        placeholder={AI_KEY_PLACEHOLDERS[aiProvider]}
+                        value={aiKey}
+                        onChange={(event) => setAiKey(event.target.value)}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="aiModel" className="label">
+                        Model <span className="font-normal text-faint">(optional)</span>
+                      </label>
+                      <input
+                        id="aiModel"
+                        className="input font-mono text-[12.5px]"
+                        placeholder={AI_PROVIDER_OPTIONS.find((option) => option.id === aiProvider)?.hint ?? ""}
+                        value={aiModel}
+                        onChange={(event) => setAiModel(event.target.value)}
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-sm w-full" disabled={aiKeyMutation.isPending || aiKey.trim().length < 20}>
+                      {aiKeyMutation.isPending ? <Spinner /> : <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {aiKeyMutation.isPending ? "Verifying…" : "Save & verify key"}
+                    </button>
+                    <p className="flex items-start gap-2 text-[11px] leading-relaxed text-faint">
+                      <LockKeyhole className="mt-0.5 h-3 shrink-0" aria-hidden="true" />
+                      The key is verified with your provider, encrypted on the server, and never sent back to the browser.
+                    </p>
+                  </form>
+                ) : null}
+              </div>
+            )}
+          </section>
+
           <section className="card p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
