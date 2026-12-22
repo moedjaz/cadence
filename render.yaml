@@ -1,14 +1,26 @@
-# Render Blueprint — review plans/regions in the Render dashboard before applying.
+# Render Blueprint — free-tier friendly single-service launch.
 # Docs: docs/DEPLOYMENT.md
+#
+# Public URL: https://cadence.onrender.com
+# Free tier: the service sleeps after 15 min idle (first request wakes it in ~50s),
+# and the free Postgres expires 30 days after creation. The scheduler runs inside
+# the web process (EMBED_WORKER) because Render background workers are paid.
+# To move to production, raise the plans, add AI_API_KEY / X_* / DATABASE_URL,
+# and split the worker out by setting EMBED_WORKER=false on the web service.
+
 databases:
   - name: cadence-db
     databaseName: cadence
     user: cadence
+    plan: free
+    region: oregon
 
 services:
   - type: web
     name: cadence
     runtime: docker
+    plan: free
+    region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
@@ -17,47 +29,18 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: EMBED_WORKER
-        value: "false"
+        value: "true"
       - key: ENABLE_DEMO
-        value: "false"
+        value: "true"
       - key: DATABASE_URL
         fromDatabase:
           name: cadence-db
           property: connectionString
       - key: TOKEN_ENCRYPTION_KEY
-        sync: false
-      - key: AI_PROVIDER
-        value: openai
-      - key: AI_API_KEY
-        sync: false
-      - key: X_CLIENT_ID
-        sync: false
-      - key: X_CLIENT_SECRET
-        sync: false
+        generateValue: true
       - key: CRON_SECRET
-        sync: false
-
-  - type: worker
-    name: cadence-worker
-    runtime: docker
-    dockerfilePath: ./Dockerfile
-    dockerCommand: npm run worker
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: EMBED_WORKER
-        value: "false"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: cadence-db
-          property: connectionString
-      - key: TOKEN_ENCRYPTION_KEY
-        sync: false
+        generateValue: true
       - key: AI_PROVIDER
-        value: openai
-      - key: AI_API_KEY
-        sync: false
-      - key: X_CLIENT_ID
-        sync: false
-      - key: X_CLIENT_SECRET
-        sync: false
+        value: demo
+# Add AI_API_KEY (and AI_PROVIDER=openai) plus X_CLIENT_ID / X_CLIENT_SECRET in the
+# Render dashboard when you want real generation and real X publishing.
