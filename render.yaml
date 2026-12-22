@@ -1,7 +1,7 @@
 # Render Blueprint — free-tier friendly single-service launch.
 # Docs: docs/DEPLOYMENT.md
 #
-# Public URL: https://cadence.onrender.com
+# Public URL: https://cadence-tweets.onrender.com
 # Free tier: the service sleeps after 15 min idle (first request wakes it in ~50s),
 # and the free Postgres expires 30 days after creation. The scheduler runs inside
 # the web process (EMBED_WORKER) because Render background workers are paid.
@@ -17,7 +17,7 @@ databases:
 
 services:
   - type: web
-    name: cadence
+    name: cadence-tweets
     runtime: docker
     plan: free
     region: oregon
