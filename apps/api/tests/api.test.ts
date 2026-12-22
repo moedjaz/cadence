@@ -422,6 +422,9 @@ describe("tweet content flows", () => {
     const { app } = await makeApp();
     const demo = await req(app, "POST", "/api/auth/demo", { body: { timezone: "Asia/Kolkata" }, headers: { "x-forwarded-for": "203.0.113.20" } });
     expect(demo.status).toBe(201);
+    const demoBody = await demo.json();
+    expect(demoBody.settings).toMatchObject({ timezone: "Asia/Kolkata" });
+    expect(demoBody.xAccount).toMatchObject({ isSimulated: true });
     const cookie = sessionCookie(demo);
 
     const dashboard = await (await req(app, "GET", "/api/dashboard", { cookie })).json();

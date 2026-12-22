@@ -138,10 +138,19 @@ export function authRoutes(limiter: RateLimiter) {
       // empty body is fine
     }
 
-    const { user } = await createDemoAccount(db, now, timezone);
+    const { user, settings } = await createDemoAccount(db, now, timezone);
     const session = await createSession(db, user.id, config.isProd, now);
     setSessionCookie(c, session.token, config.isProd);
-    return c.json({ user: publicUser(user), onboardingCompleted: true, isDemo: true }, 201);
+    const accountRows = await db.select().from(xAccounts).where(eq(xAccounts.userId, user.id)).limit(1);
+    return c.json(
+      {
+        user: publicUser(user),
+        settings: serializeSettings(settings),
+        onboardingCompleted: true,
+        xAccount: publicXAccount(accountRows[0]),
+      },
+      201,
+    );
   });
 
   router.post("/logout", async (c) => {
