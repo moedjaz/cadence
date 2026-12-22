@@ -670,6 +670,27 @@ async function publishClaimedTweet(
         return;
       }
 
+      if (error.kind === "billing") {
+        await markTweetFailed(
+          db,
+          tweet,
+          "x_credits_exhausted",
+          "X API credits for this app are used up. Add credits in the X developer console, then retry this post.",
+          now,
+        );
+        summary.failed += 1;
+        if (autoModeActive) {
+          await pauseAutomation(
+            db,
+            tweet.userId,
+            "Autopilot paused because the X API credits for this app are used up.",
+            "x_credits_exhausted",
+            now,
+          );
+        }
+        return;
+      }
+
       if (!error.uncertain && (error.kind === "network" || error.kind === "server") && tweet.attemptCount < PUBLISH_MAX_ATTEMPTS) {
         const retryAt = new Date(now.getTime() + Math.min(10 * 60_000, 60_000 * tweet.attemptCount));
         await db

@@ -4,7 +4,9 @@ import { randomToken } from "./crypto";
 export const X_SCOPES = ["tweet.read", "tweet.write", "users.read", "offline.access"] as const;
 export const X_SCOPE_STRING = X_SCOPES.join(" ");
 
-export type XErrorKind = "rate_limit" | "auth" | "client" | "server" | "network" | "config";
+export type XErrorKind = "rate_limit" | "auth" | "client" | "billing" | "server" | "network" | "config";
+
+const X_CREDITS_PATTERN = /usage[\s_-]?cap|capped|credit|quota|not[\s_-]enrolled|billing|spend/i;
 
 export class XApiError extends Error {
   kind: XErrorKind;
@@ -330,6 +332,12 @@ export async function createXPost(
       });
     }
     if (response.status === 403) {
+      if (X_CREDITS_PATTERN.test(detail)) {
+        throw new XApiError(
+          "X API credits for this app are used up. Add credits in the X developer console, then retry this post.",
+          { kind: "billing", code: "X_CREDITS_EXHAUSTED", status: 403, detail },
+        );
+      }
       throw new XApiError(
         `X refused to publish this post${detail ? `: ${detail}` : " (permission or policy restriction)."}`,
         { kind: "client", code: "X_FORBIDDEN", status: 403, detail },

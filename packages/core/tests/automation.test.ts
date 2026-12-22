@@ -354,6 +354,30 @@ describe("scheduler and publisher", () => {
     expect(logs.some((log) => log.type === "automation_paused")).toBe(true);
   });
 
+  it("surfaces an exhausted X credit balance and pauses autopilot", async () => {
+    const { db } = await makeDb();
+    const { userId } = await seedUser(db, { publishingMode: "auto", automationStatus: "active", nextRunAt: new Date(NOW.getTime() + 3600_000) });
+    await seedAccount(db, userId, {
+      isSimulated: false,
+      accessTokenEnc: encryptSecret("token", KEY),
+      tokenExpiresAt: new Date(NOW.getTime() + 3600_000),
+    });
+    const tweet = await seedTweet(db, userId, "A post that fails because the developer credits ran out.", { queueReason: "auto_schedule" });
+    const cappedFetch = vi.fn(async () => jsonResponse({ title: "Forbidden", detail: "Usage cap reached for this app" }, 403));
+    const config = testConfig({ x: { clientId: "cid", clientSecret: "", redirectUri: "http://localhost/x", apiBaseUrl: "https://api.x.com", configured: true } });
+
+    const summary = await runTick(db, { config, ai: demoAi(), now: NOW, fetchImpl: cappedFetch as unknown as typeof fetch });
+    expect(summary.failed).toBe(1);
+    const row = (await db.select().from(tweets).where(eq(tweets.id, tweet.id)))[0];
+    expect(row.status).toBe("failed");
+    expect(row.errorCode).toBe("x_credits_exhausted");
+    expect(row.errorMessage).toMatch(/credits for this app are used up/i);
+    const updatedSettings = (await db.select().from(settingsTable).where(eq(settingsTable.userId, userId)))[0];
+    expect(updatedSettings.automationStatus).toBe("paused");
+    const logs = await db.select().from(activityLog).where(eq(activityLog.userId, userId));
+    expect(logs.some((log) => log.type === "automation_paused" && (log.meta as { reason?: string }).reason === "x_credits_exhausted")).toBe(true);
+  });
+
   it("recovers stale publishing rows as uncertain failures instead of republishing", async () => {
     const { db } = await makeDb();
     const { userId } = await seedUser(db, { automationStatus: "paused", nextRunAt: new Date(NOW.getTime() + 3600_000) });
