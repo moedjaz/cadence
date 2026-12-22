@@ -292,6 +292,20 @@ Tick responses are JSON summaries: `{ ok, summary: { generated, published, simul
 
 Keep `X_CLIENT_SECRET` and tokens server-side only; never put them in frontend env vars.
 
+### If the deployment reports `X_NOT_CONFIGURED`
+
+`GET /api/config` returning `"xConfigured": false` (and Settings showing only the simulated account) means the service has no `X_CLIENT_ID`. The API answers `/api/x/connect` with `503 X_NOT_CONFIGURED`, so nothing is broken — the credentials simply are not set yet.
+
+To turn real posting on for a Render service:
+
+1. Create the X app at [console.x.com](https://console.x.com) with **OAuth 2.0** enabled, app type **Web App, Automated App or Bot**.
+2. Register the callback exactly as deployed, e.g. `https://cadence-tweets.onrender.com/api/x/callback`.
+3. Request scopes `tweet.read tweet.write users.read offline.access`.
+4. In the Render dashboard open the service → **Environment**, add `X_CLIENT_ID` and `X_CLIENT_SECRET` (optionally `X_REDIRECT_URI` if the callback differs from `${APP_URL}/api/x/callback`), and save. Render restarts the service automatically.
+5. Recheck `curl -fsS https://<service>.onrender.com/api/config | grep xConfigured` → `true`, then connect X from **Settings → X account**.
+
+Creating a Render deploy hook or adding environment variables needs a dashboard session or an API key with `services:write`; the read/deploy-only keys used for CI cannot set env vars.
+
 ---
 
 ## 8. Post-deploy verification checklist
